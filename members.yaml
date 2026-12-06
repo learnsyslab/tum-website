@@ -8,6 +8,7 @@
 #   Write accents normally (ü, ö, Ç): the build script encodes them.
 #
 # Alumni entry fields: name, url, year, topic, coadvisor: {name, url}
+# Links must start with https:// (the TUM CMS deletes plain-http links, name and all).
 
 professor:
   name: Angela Schoellig
@@ -101,7 +102,7 @@ alumni:
   - title: Postdoctoral Fellows
     entries:
       - {name: Alexander von Rohr, url: "https://www.avrohr.com/", year: 2026, topic: Safe and robust reinforcement learning}
-      - {name: SiQi Zhou, url: "http://www.siqizhou.com/", year: 2025, topic: Semantically safe robot decision-making}
+      - {name: SiQi Zhou, url: "https://siqizhou.com/", year: 2025, topic: Semantically safe robot decision-making}
       - {name: Utku Çulha, url: "https://www.linkedin.com/in/utkuculha/", year: 2025, topic: Physically adaptive robots and process automation}
       - {name: Jacopo Panerati, url: "https://www.linkedin.com/in/jacopo-panerati/", year: 2022, topic: Safe learning-based control for robotics and physics-based simulation}
       - {name: Karime Pereida, url: "https://ca.linkedin.com/in/karimepereida", year: 2021, topic: Adaptive and learning controllers for high-accuracy trajectory tracking in changing conditions}
@@ -110,12 +111,12 @@ alumni:
         url: https://www.linkedin.com/in/mohammad-nahangi-7959013b
         year: 2019
         topic: Autonomous UAV monitoring of the construction progress in indoor environments
-        coadvisor: {name: Brenda McCabe, url: "http://civil.engineering.utoronto.ca/staff/professors/brenda-mccabe/"}
+        coadvisor: {name: Brenda McCabe}   # old UofT page is gone
       - name: Michael Warren
         url: https://www.linkedin.com/in/mikedwarren/
         year: 2019
         topic: Vision-based navigation of UAVs
-        coadvisor: {name: Tim Barfoot, url: "http://asrl.utias.utoronto.ca/~tdb/"}
+        coadvisor: {name: Tim Barfoot, url: "https://asrl.utias.utoronto.ca/~tdb/"}
       - {name: Mohamed Helwa, url: "https://ca.linkedin.com/in/mohamed-helwa-57205458", year: 2018, topic: "Control design for safety-critical systems; safe, online learning of robots; transfer learning in robotics"}
       - {name: Zachary Kroeze, url: "https://www.linkedin.com/in/zacharykroeze/", year: 2018, topic: "Localization, mapping, and control of an autonomous vehicle for the SAE AutoDrive Challenge"}
 
@@ -126,7 +127,7 @@ alumni:
         url: https://www.linkedin.com/in/keenan-burnett-aa7ab267
         year: 2025
         topic: Towards radar-based mapping and localization in all weather conditions
-        coadvisor: {name: Tim Barfoot, url: "http://asrl.utias.utoronto.ca/~tdb/"}
+        coadvisor: {name: Tim Barfoot, url: "https://asrl.utias.utoronto.ca/~tdb/"}
       - {name: Wenda Zhao, url: "https://www.linkedin.com/in/wenda-zhao-uitas-vector-robotics123/", year: 2024, topic: Accurate and robust ultra-wideband time difference of arrival localization for multi-agent systems}
       - {name: Melissa Greeff, url: "https://www.linkedin.com/in/melissagreeff", year: 2022, topic: "Flying flat out: fast multirotor flight using vision-based navigation in real-world environments"}
       - {name: SiQi Zhou, url: "https://www.linkedin.com/in/siqi-zhou-086a50142/", year: 2022, topic: Neural networks as add-on modules for improved performance of robot control systems}
@@ -134,24 +135,24 @@ alumni:
         url: https://www.linkedin.com/in/thomasbamford1/
         year: 2021
         topic: Application of unmanned aerial systems to blast monitoring in open pit mines
-        coadvisor: {name: Kamran Esmaeili, url: "http://civil.engineering.utoronto.ca/staff/professors/kamran-esmaeili/"}
+        coadvisor: {name: Kamran Esmaeili, url: "https://civmin.utoronto.ca/home/about-us/directory/professors/kamran-esmaeili/"}
       - {name: Chris McKinnon, url: "https://www.linkedin.com/in/chris-mckinnon-86317b37/", year: 2021, topic: Reliable path-tracking control for ground robots in changing conditions}
       - {name: Karime Pereida, url: "https://ca.linkedin.com/in/karimepereida", year: 2020, topic: Adaptive and learning controllers for high-accuracy trajectory tracking in changing conditions}
       - name: Felix Berkenkamp
-        url: http://linkedin.com/in/berkenkamp
+        url: https://www.linkedin.com/in/berkenkamp
         year: 2019
         topic: "Safe exploration in reinforcement learning: theory and applications in robotics"
-        coadvisor: {name: Andreas Krause, url: "http://las.ethz.ch/krausea.html"}
+        coadvisor: {name: Andreas Krause, url: "https://las.inf.ethz.ch/krausea"}
       - name: Mario Vukosavljev
         url: https://ca.linkedin.com/in/mario-vukosavljev-896588155
         year: 2019
         topic: Modular framework for motion planning based on feedback-based motion primitives
-        coadvisor: {name: Mireille Broucke, url: "http://www.control.toronto.edu/~broucke/"}
+        coadvisor: {name: Mireille Broucke, url: "https://www.control.toronto.edu/~broucke/"}
       - name: Chris Ostafew
         url: https://ca.linkedin.com/in/chris-ostafew-22932028
         year: 2016
         topic: Learning control for vision-based mobile robot path tracking in outdoor environments
-        coadvisor: {name: Tim Barfoot, url: "http://asrl.utias.utoronto.ca/~tdb/"}
+        coadvisor: {name: Tim Barfoot, url: "https://asrl.utias.utoronto.ca/~tdb/"}
 
   - title: PhD Exchange Students
     entries:

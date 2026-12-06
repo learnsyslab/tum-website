@@ -144,6 +144,16 @@ def photo_tag(person, size, extra_cls):
 # ----------------------------------------------------------------------
 # HTML
 # ----------------------------------------------------------------------
+def link(url, text, attrs=""):
+    """<a> to url, or plain text if the URL is not https (the CMS deletes http:// links)."""
+    if not url:
+        return text
+    if not str(url).startswith(("https://", "/")):
+        print("WARNING: not an https:// link, shown as plain text: %s" % url)
+        return text
+    return '<a href="%s"%s>%s</a>' % (esc(url), attrs, text)
+
+
 def email_html(addr):
     if not addr or EMAIL_STYLE == "none":
         return ""
@@ -170,13 +180,14 @@ def icon_uri(filename):
 def links_html(m):
     found = [(m[k], label, icon) for k, label, icon in LINKS if m.get(k)]
     if LINK_STYLE == "text":
-        return " | ".join('<a href="%s">%s</a>' % (esc(u), label.split()[-1])
-                          for u, label, _ in found)
-    return " ".join(
-        '<a href="%s" title="%s" aria-label="%s" class="me-2">'
-        '<img src="%s" alt="%s" width="%d" height="%d"></a>'
-        % (esc(u), label, label, icon_uri(icon), label, ICON_SIZE, ICON_SIZE)
-        for u, label, icon in found)
+        return " | ".join(link(u, label.split()[-1]) for u, label, _ in found)
+    return " ".join(icon_link(u, label, icon) for u, label, icon in found)
+
+
+def icon_link(url, label, icon, size=ICON_SIZE):
+    return link(url, '<img src="%s" alt="%s" width="%d" height="%d">'
+                % (icon_uri(icon), label, size, size),
+                ' title="%s" aria-label="%s" class="me-2"' % (label, label))
 
 
 def member_card(m):
@@ -196,17 +207,16 @@ def member_card(m):
 
 
 def professor_block(p):
-    body = ['<h3 class="mb-1">%s</h3>' % esc(p["name"])]
+    more = p.get("more")
+    body = ['<h3 class="mb-1">%s</h3>' % link(more, esc(p["name"]))]
     if p.get("role"):
         body.append('<p class="mb-2">%s</p>' % esc(p["role"]))
     if p.get("quote"):
         body.append('<p class="mb-2"><em>&#8220;%s&#8221;</em></p>' % esc(p["quote"].strip()))
+    # The name links to the profile page; the theme adds its own arrow after
+    # links in headings, so no separate "Read more" is needed.
     if links_html(p):
-        body.append('<p class="mb-2">%s</p>' % links_html(p))
-    if p.get("more"):
-        # TUM theme button: solid blue, white bold text, darker on hover.
-        body.append('<p class="mb-0 mt-3"><a href="%s" class="c-button c-button--primary px-4 py-2">'
-                    'Full profile &#8594;</a></p>' % esc(p["more"]))
+        body.append('<p class="mb-0">%s</p>' % links_html(p))
     return ('<h2>Professor</h2>\n'
             '<div class="d-flex flex-column flex-sm-row align-items-sm-center mb-5">\n'
             '  %s\n  <div>\n    %s\n  </div>\n</div>'
@@ -214,8 +224,7 @@ def professor_block(p):
 
 
 def alumni_entry(e):
-    name = ('<a href="%s">%s</a>' % (esc(e["url"]), esc(e["name"]))
-            if e.get("url") else esc(e["name"]))
+    name = link(e.get("url"), esc(e["name"]))
     text = name
     if e.get("year"):
         text += ", %s" % esc(e["year"])
@@ -223,8 +232,7 @@ def alumni_entry(e):
         text += ", &#8220;%s.&#8221;" % esc(str(e["topic"]).rstrip("."))
     co = e.get("coadvisor")
     if co:
-        co_name = ('<a href="%s">%s</a>' % (esc(co["url"]), esc(co["name"]))
-                   if co.get("url") else esc(co["name"]))
+        co_name = link(co.get("url"), esc(co["name"]))
         text += " Coadvised with %s." % co_name
     return '<li class="%s">%s</li>' % (CLS_ITEM, text)
 
