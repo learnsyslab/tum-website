@@ -3,7 +3,8 @@
 #
 # Member fields (all optional except name):
 #   name, role, photo, email, website, scholar, linkedin, github, note
-#   photo: path under /fileadmin/... on the TUM server; omit to use the placeholder.
+#   photo: an image file in photos/ (jpg/png/webp, ideally square, >= 300 px).
+#          The build crops it to a circle. Omit it to get a placeholder with initials.
 #   Write accents normally (ü, ö, Ç): the build script encodes them.
 #
 # Alumni entry fields: name, url, year, topic, coadvisor: {name, url}
@@ -11,7 +12,7 @@
 professor:
   name: Angela Schoellig
   role: Alexander von Humboldt Professor for Robotics and Artificial Intelligence
-  photo: /fileadmin/_processed_/8/9/csm_Angela_Schoellig_5428bfad00.webp
+  photo: photos/angela-schoellig.webp
   quote: >-
     I am excited about robotics, controls and machine learning, and any novel
     sensing and computing technology that enables us to design robotic systems
@@ -23,24 +24,24 @@ groups:
     members:
       - name: Deniz Sawo
         role: Administrative Officer
-        photo: /fileadmin/_processed_/1/8/csm_Deniz_Sawo_4553bdc6ca.webp
+        photo: photos/deniz-sawo.webp
         email: office.lsy@xcit.tum.de   # as on the live page; "xcit" looks like a typo
       - name: Nadine Grünsteidel
         role: Chair Executive Assistant
-        photo: /fileadmin/_processed_/d/0/csm_Nadine_Grunsteidel_009990a713.webp
+        photo: photos/nadine-grunsteidel.webp
         email: nadine.gruensteidel@tum.de
 
   - title: Postdoctoral Fellows
     members:
       - name: Haoming Zhang
         role: PhD Robotics, RWTH Aachen University
-        photo: /fileadmin/_processed_/0/e/csm_Haoming_Zhang_7290d175f4.webp
+        photo: photos/haoming-zhang.webp
         email: haoming.zhang@tum.de
         scholar: https://scholar.google.com/citations?user=p2y-24MAAAAJ
         website: https://probablyinconsistent.de/
       - name: Mahathi Anand
         role: PhD Computer Science, LMU Munich
-        photo: /fileadmin/_processed_/e/8/csm_Mahathi_Anand_05d3ff006a.webp
+        photo: photos/mahathi-anand.webp
         email: mahathi.anand@tum.de
         scholar: https://scholar.google.com/citations?user=yuKvwXIAAAAJ
         website: https://mahathi-anand.github.io/
@@ -48,50 +49,50 @@ groups:
   - title: PhD Students
     members:
       - name: Martin Schuck
-        photo: /fileadmin/_processed_/2/4/csm_Martin_Schuck_56f0a6b022.webp
+        photo: photos/martin-schuck.webp
         email: martin.schuck@tum.de
         scholar: https://scholar.google.com/citations?user=FIcub0kAAAAJ
         website: https://amacati.github.io/
       - name: Ralf Römer
-        photo: /fileadmin/_processed_/e/1/csm_Ralf_Romer_ecc2b553eb.webp
+        photo: photos/ralf-romer.webp
         email: ralf.roemer@tum.de
         scholar: https://scholar.google.com/citations?user=PqgQ71wAAAAJ
         website: https://ralfroemer.com/
       - name: Oliver Hausdörfer
-        photo: /fileadmin/_processed_/b/5/csm_Oliver_Hausdorfer_fbaadd35b5.webp
+        photo: photos/oliver-hausdorfer.webp
         email: oliver.hausdoerfer@tum.de
         scholar: https://scholar.google.com/citations?user=-NHoohwAAAAJ
         website: http://oliver.hausdoerfer.de/
       - name: Benjamin Bogenberger
-        photo: /fileadmin/_processed_/b/2/csm_Benjamin_Bogenberger_f4361897bb.webp
+        photo: photos/benjamin-bogenberger.webp
         email: benjamin.bogenberger@tum.de
         scholar: https://scholar.google.com/citations?user=BnddWQsAAAAJ
         website: https://ben-bogenberger.de/
       - name: Marcel Rath
-        photo: /fileadmin/_processed_/8/3/csm_Marcel_Rath_79a4f98430.webp
+        photo: photos/marcel-rath.webp
         email: marcel.rath@tum.de
         scholar: https://scholar.google.com/citations?user=tYUQfpYAAAAJ
         website: https://ratheron.github.io/
       - name: Niklas Schlüter
-        photo: /fileadmin/_processed_/5/4/csm_Niklas_Schluter_973844c460.webp
+        photo: photos/niklas-schluter.webp
         email: niklas.schlueter@tum.de
         scholar: https://scholar.google.com/citations?user=LM0X-vQAAAAJ
       - name: Jim Li
-        photo: /fileadmin/_processed_/f/1/csm_Jim_Li_58fded5ed9.webp
+        photo: photos/jim-li.webp
         email: yunjin.li@tum.de
         scholar: https://scholar.google.com/citations?user=JFgQcQcAAAAJ
         website: https://yunjinli.github.io/
       - name: Daniel Florea
-        photo: /fileadmin/_processed_/4/1/csm_Daniel_Florea_70b2f4147c.webp
+        photo: photos/daniel-florea.webp
         email: daniel.florea@tum.de
         scholar: https://scholar.google.com/citations?user=-8lVILEAAAAJ
         website: https://dfloreaa.github.io/
       - name: Haocheng Zhao
-        photo: /fileadmin/_processed_/a/b/csm_Haocheng_Zhao_ceda4c59b7.webp
+        photo: photos/haocheng-zhao.webp
         email: haocheng.zhao@tum.de
         scholar: https://scholar.google.com/citations?user=UVlpZcsAAAAJ
       - name: Alexander Hoffmann
-        photo: /fileadmin/_processed_/6/8/csm_Alexander_Hoffmann_78df774c06.webp
+        photo: photos/alexander-hoffmann.webp
         email: al.hoffmann@tum.de
 
 alumni_title: Former Students of the Lab

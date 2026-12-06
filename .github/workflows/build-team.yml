@@ -3,9 +3,9 @@ name: Build team page
 on:
   push:
     branches: [main]
-    paths: [members.yaml, build_team.py]
+    paths: [members.yaml, build_team.py, "photos/**"]
   pull_request:
-    paths: [members.yaml, build_team.py]
+    paths: [members.yaml, build_team.py, "photos/**"]
   workflow_dispatch:
 
 permissions:
@@ -15,16 +15,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Build team.html
         run: |
-          pip install pyyaml
-          python build_team.py --check
+          pip install pyyaml pillow
+          python build_team.py
 
       # Pull requests only get the build + photo check above; main gets the commit.
       - name: Commit team.html
@@ -32,6 +32,6 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add team.html
+          git add team.html img
           git commit -m "Update team page" || exit 0
           git push

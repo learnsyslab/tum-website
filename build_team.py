@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
 """Build team.html (a page fragment for the TUM CurlContent plugin) from members.yaml.
 
-    pip install pyyaml
-    python build_team.py              # writes team.html
+    pip install pyyaml pillow
+    python build_team.py              # writes team.html and img/*.png
     python build_team.py --preview    # also writes preview.html (mock TUM page)
-    python build_team.py --check      # also checks that every photo URL loads
 
-The CMS cleaner strips <style>, <script>, style="" and <hr>, but keeps class
-attributes with TUM theme / Bootstrap 5 classes and data-bs-toggle="collapse".
-Everything here is built from those pieces only. See convert.yml (publications)
-for how these rules were found.
+Photos: each member's `photo:` is a file in photos/. The build crops it to a
+circle (PNG with transparent corners) in img/, because the TUM theme has no CSS
+for round or cropped images. People without a photo get an initials placeholder.
+
+CMS constraints (learned on the publications page and the first team test):
+- The cleaner strips <style>, <script>, style="" and <hr>; class attributes stay.
+- The theme ships a reduced Bootstrap 5: no rounded-*, object-fit-*, gap-*.
+- The theme's icon font (tum-icons) has 22 icons only: ti-link-ext, ti-link-mail,
+  ti-plus-circle, ti-dash-circle, ... but no world / school / brand icons.
 """
 import argparse
+import hashlib
+import os
 import re
 import sys
-import urllib.request
+import unicodedata
 from html import escape
 
 import yaml
+from PIL import Image, ImageDraw, ImageFont
 
 # ----------------------------------------------------------------------
 # Settings
@@ -26,25 +33,22 @@ INPUT_FILE = "members.yaml"
 OUTPUT_FILE = "team.html"
 PREVIEW_TEMPLATE = "preview_template.html"
 PREVIEW_FILE = "preview.html"
-SITE = "https://www.ce.cit.tum.de"          # prefix for /fileadmin/ paths in preview/check
-PLACEHOLDER_PHOTO = "/fileadmin/w00cgn/lsy/images/team/placeholder.png"
+IMG_DIR = "img"
+# Where visitors' browsers load the round photos from.
+PHOTO_BASE = "https://raw.githubusercontent.com/learnsyslab/tum-website-members/refs/heads/main/"
+SITE = "https://www.ce.cit.tum.de"          # for /lsy/... links in the local preview
 
-PHOTO_SIZE = 120                  # member photos, px
+PHOTO_SIZE = 120                  # member photos, CSS px
 PROF_PHOTO_SIZE = 200
-# "icons": Tabler icons with visually-hidden labels. "text": "Scholar | Website",
-# like the current page. Use "text" if the theme does not ship these icons.
-LINK_STYLE = "icons"
-# "text": "name [at] tum.de" as plain text (no mailto, harder to harvest).
-# "mailto": clickable link. "none": leave emails out.
+PLACEHOLDER_BG = (218, 227, 238)  # light TUM-ish blue
+PLACEHOLDER_FG = (48, 112, 179)   # TUM link blue #3070b3
+
+# "text": plain email as "name [at] tum.de". "mailto": clickable. "none": hidden.
 EMAIL_STYLE = "text"
 ALUMNI_START_OPEN = False
 
-LINKS = [  # (yaml key, label, Tabler icon)
-    ("website", "Website", "ti-world"),
-    ("scholar", "Google Scholar", "ti-school"),
-    ("github", "GitHub", "ti-brand-github"),
-    ("linkedin", "LinkedIn", "ti-brand-linkedin"),
-]
+LINKS = [("website", "Website"), ("scholar", "Scholar"),
+         ("github", "GitHub"), ("linkedin", "LinkedIn")]
 
 # Same collapse pattern as the publications page.
 CLS_COLLAPSE_WRAP = "accordion mb-3"
@@ -65,15 +69,74 @@ def esc(text):
 
 
 def slug(text):
-    return re.sub(r"[^0-9a-z]+", "-", str(text).lower()).strip("-")
+    text = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^0-9a-z]+", "-", text.lower()).strip("-")
 
 
-def photo_tag(path, name, size):
-    return ('<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" '
-            'class="rounded-circle object-fit-cover flex-shrink-0">'
-            % (esc(path or PLACEHOLDER_PHOTO), esc(name), size, size))
+# ----------------------------------------------------------------------
+# Round photos
+# ----------------------------------------------------------------------
+def circle_mask(side):
+    """Anti-aliased circle: draw 4x larger, then downsample."""
+    big = Image.new("L", (side * 4, side * 4), 0)
+    ImageDraw.Draw(big).ellipse((0, 0, side * 4 - 1, side * 4 - 1), fill=255)
+    return big.resize((side, side), Image.LANCZOS)
 
 
+def load_font(px):
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                 "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"):
+        if os.path.exists(path):
+            return ImageFont.truetype(path, px)
+    return ImageFont.load_default()
+
+
+def placeholder(name, side):
+    img = Image.new("RGB", (side, side), PLACEHOLDER_BG)
+    initials = "".join(w[0] for w in name.split()[:1] + name.split()[-1:]).upper()
+    draw = ImageDraw.Draw(img)
+    font = load_font(int(side * 0.36))
+    box = draw.textbbox((0, 0), initials, font=font)
+    draw.text(((side - (box[2] - box[0])) / 2 - box[0], (side - (box[3] - box[1])) / 2 - box[1]),
+              initials, font=font, fill=PLACEHOLDER_FG)
+    return img
+
+
+def round_photo(person, size):
+    """Write img/<slug>.png and return its path relative to the repo root."""
+    target = 2 * size                       # 2x for sharp photos on high-DPI screens
+    src = person.get("photo")
+    if src:
+        if not os.path.exists(src):
+            sys.exit("ERROR: photo for %s not found: %s" % (person["name"], src))
+        img = Image.open(src).convert("RGB")
+        w, h = img.size
+        side = min(w, h)
+        # centre crop, nudged up a little so faces are not cut off
+        top = max(0, min(h - side, int((h - side) * 0.35)))
+        img = img.crop(((w - side) // 2, top, (w - side) // 2 + side, top + side))
+        img = img.resize((min(target, side),) * 2, Image.LANCZOS)
+    else:
+        img = placeholder(person["name"], target)
+    out = img.convert("RGBA")
+    out.putalpha(circle_mask(out.size[0]))
+    os.makedirs(IMG_DIR, exist_ok=True)
+    path = "%s/%s.png" % (IMG_DIR, slug(person["name"]))
+    out.save(path, optimize=True)
+    return path
+
+
+def photo_tag(person, size, extra_cls):
+    path = round_photo(person, size)
+    with open(path, "rb") as f:
+        version = hashlib.sha1(f.read()).hexdigest()[:8]   # new URL when the photo changes
+    return ('<img src="%s%s?v=%s" alt="%s" width="%d" height="%d" class="flex-shrink-0 %s">'
+            % (PHOTO_BASE, path, version, esc(person["name"]), size, size, extra_cls))
+
+
+# ----------------------------------------------------------------------
+# HTML
+# ----------------------------------------------------------------------
 def email_html(addr):
     if not addr or EMAIL_STYLE == "none":
         return ""
@@ -84,17 +147,8 @@ def email_html(addr):
 
 
 def links_html(m):
-    found = [(m[k], label, icon) for k, label, icon in LINKS if m.get(k)]
-    if not found:
-        return ""
-    if LINK_STYLE == "text":
-        return " | ".join('<a href="%s">%s</a>' % (esc(u), esc(label.split()[-1]))
-                          for u, label, _ in found)
-    return " ".join(
-        '<a href="%s" title="%s" aria-label="%s" class="me-2">'
-        '<span class="ti %s"></span><span class="visually-hidden">%s</span></a>'
-        % (esc(u), esc(label), esc(label), icon, esc(label))
-        for u, label, icon in found)
+    return " | ".join('<a href="%s">%s</a>' % (esc(m[k]), label)
+                      for k, label in LINKS if m.get(k))
 
 
 def member_card(m):
@@ -105,13 +159,12 @@ def member_card(m):
     if email_html(m.get("email")):
         lines.append('<p class="mb-1"><small>%s</small></p>' % email_html(m.get("email")))
     if links_html(m):
-        lines.append('<p class="mb-0">%s</p>' % links_html(m))
+        lines.append('<p class="mb-0"><small>%s</small></p>' % links_html(m))
     return ('  <div class="col-12 col-sm-6 col-lg-4">\n'
-            '    <div class="d-flex gap-3 align-items-center">\n'
+            '    <div class="d-flex align-items-center">\n'
             '      %s\n      <div>\n        %s\n      </div>\n'
             '    </div>\n  </div>'
-            % (photo_tag(m.get("photo"), m["name"], PHOTO_SIZE),
-               "\n        ".join(lines)))
+            % (photo_tag(m, PHOTO_SIZE, "me-3"), "\n        ".join(lines)))
 
 
 def professor_block(p):
@@ -125,9 +178,9 @@ def professor_block(p):
     if p.get("more"):
         body.append('<p class="mb-0"><a href="%s">Read more &#8594;</a></p>' % esc(p["more"]))
     return ('<h2>Professor</h2>\n'
-            '<div class="d-flex flex-column flex-sm-row gap-4 align-items-sm-center mb-5">\n'
+            '<div class="d-flex flex-column flex-sm-row align-items-sm-center mb-5">\n'
             '  %s\n  <div>\n    %s\n  </div>\n</div>'
-            % (photo_tag(p.get("photo"), p["name"], PROF_PHOTO_SIZE), "\n    ".join(body)))
+            % (photo_tag(p, PROF_PHOTO_SIZE, "mb-3 mb-sm-0 me-sm-4"), "\n    ".join(body)))
 
 
 def alumni_entry(e):
@@ -182,38 +235,19 @@ def build(data):
     return "\n\n".join(out) + "\n"
 
 
-def all_people(data):
-    people = [data["professor"]] if data.get("professor") else []
-    for g in data.get("groups", []):
-        people += g.get("members", [])
-    return people
-
-
-def check_photos(data):
-    bad = 0
-    for m in all_people(data):
-        url = SITE + (m.get("photo") or PLACEHOLDER_PHOTO)
-        try:
-            req = urllib.request.Request(url, method="HEAD",
-                                         headers={"User-Agent": "Mozilla/5.0"})
-            code = urllib.request.urlopen(req, timeout=15).status
-        except Exception as exc:  # HTTPError, timeouts, ...
-            code = getattr(exc, "code", exc)
-        if code != 200:
-            bad += 1
-            print("PHOTO BROKEN  %s  %s  (%s)" % (m["name"], url, code))
-    print("Photo check: %d broken." % bad)
-    return bad
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", action="store_true", help="also write preview.html")
-    ap.add_argument("--check", action="store_true", help="check that photo URLs load")
     args = ap.parse_args()
 
     with open(INPUT_FILE, encoding="utf-8") as f:
         data = yaml.safe_load(f)
+
+    # Remove round photos of people who are no longer listed.
+    if os.path.isdir(IMG_DIR):
+        for name in os.listdir(IMG_DIR):
+            os.remove(os.path.join(IMG_DIR, name))
+
     html = build(data)
     with open(OUTPUT_FILE, "w", encoding="ascii") as f:
         f.write(html)
@@ -221,24 +255,22 @@ def main():
     stray = sorted(set(re.findall(r"<([a-z0-9]+)[ >]", html)) - ALLOWED_TAGS)
     if stray:
         print("WARNING: tags outside the CMS allowlist will be stripped: %s" % ", ".join(stray))
-    for m in all_people(data):
+    people = ([data["professor"]] if data.get("professor") else []) + \
+        [m for g in data.get("groups", []) for m in g.get("members", [])]
+    for m in people:
         if not m.get("photo"):
-            print("note: no photo for %s, using placeholder" % m["name"])
-    n_members = sum(len(g.get("members", [])) for g in data.get("groups", []))
+            print("note: no photo for %s, using initials placeholder" % m["name"])
     n_alumni = sum(len(g.get("entries", [])) for g in data.get("alumni", []))
-    print("Wrote %s: %d members, %d alumni entries." % (OUTPUT_FILE, n_members, n_alumni))
+    print("Wrote %s: %d people, %d alumni entries." % (OUTPUT_FILE, len(people), n_alumni))
 
     if args.preview:
         with open(PREVIEW_TEMPLATE, encoding="utf-8") as f:
             tpl = f.read()
-        frag = html.replace('src="/fileadmin/', 'src="%s/fileadmin/' % SITE)
+        frag = html.replace(PHOTO_BASE, "")        # use the local img/ files
         frag = frag.replace('href="/lsy/', 'href="%s/lsy/' % SITE)
         with open(PREVIEW_FILE, "w", encoding="utf-8") as f:
             f.write(tpl.replace("{{CONTENT}}", frag))
         print("Wrote %s." % PREVIEW_FILE)
-
-    if args.check and check_photos(data):
-        sys.exit(1)
 
 
 if __name__ == "__main__":
