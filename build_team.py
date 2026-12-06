@@ -48,8 +48,17 @@ PLACEHOLDER_FG = (48, 112, 179)   # TUM link blue #3070b3
 EMAIL_STYLE = "text"
 ALUMNI_START_OPEN = False
 
-LINKS = [("website", "Website"), ("scholar", "Scholar"),
-         ("github", "GitHub"), ("linkedin", "LinkedIn")]
+# "icons": small SVG icons (Tabler, MIT, in icons/), embedded as data: URIs because
+# the theme's icon font has no website/scholar/brand icons. "text": "Website | Scholar".
+LINK_STYLE = "icons"
+ICON_SIZE = 20
+ICON_COLOR = "#3070b3"            # TUM link blue
+LINKS = [  # (yaml key, label, icon file in icons/)
+    ("website", "Website", "world.svg"),
+    ("scholar", "Google Scholar", "school.svg"),
+    ("github", "GitHub", "brand-github.svg"),
+    ("linkedin", "LinkedIn", "brand-linkedin.svg"),
+]
 
 # Same collapse pattern as the publications page.
 CLS_COLLAPSE_WRAP = "accordion mb-3"
@@ -144,9 +153,30 @@ def email_html(addr):
     return "%s [at] %s" % (esc(user), esc(domain))
 
 
+_ICON_CACHE = {}
+
+
+def icon_uri(filename):
+    if filename not in _ICON_CACHE:
+        with open(os.path.join("icons", filename), encoding="utf-8") as f:
+            svg = f.read()
+        svg = re.sub(r'\s*class="[^"]*"', "", svg).replace("currentColor", ICON_COLOR)
+        svg = re.sub(r"\s+", " ", svg).strip()
+        _ICON_CACHE[filename] = ("data:image/svg+xml;base64,"
+                                 + base64.b64encode(svg.encode()).decode("ascii"))
+    return _ICON_CACHE[filename]
+
+
 def links_html(m):
-    return " | ".join('<a href="%s">%s</a>' % (esc(m[k]), label)
-                      for k, label in LINKS if m.get(k))
+    found = [(m[k], label, icon) for k, label, icon in LINKS if m.get(k)]
+    if LINK_STYLE == "text":
+        return " | ".join('<a href="%s">%s</a>' % (esc(u), label.split()[-1])
+                          for u, label, _ in found)
+    return " ".join(
+        '<a href="%s" title="%s" aria-label="%s" class="me-2">'
+        '<img src="%s" alt="%s" width="%d" height="%d"></a>'
+        % (esc(u), label, label, icon_uri(icon), label, ICON_SIZE, ICON_SIZE)
+        for u, label, icon in found)
 
 
 def member_card(m):

@@ -3,9 +3,9 @@ name: Build team page
 on:
   push:
     branches: [main]
-    paths: [members.yaml, build_team.py, "photos/**"]
+    paths: [members.yaml, build_team.py, "photos/**", "icons/**"]
   pull_request:
-    paths: [members.yaml, build_team.py, "photos/**"]
+    paths: [members.yaml, build_team.py, "photos/**", "icons/**"]
   workflow_dispatch:
 
 permissions:
