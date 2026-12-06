@@ -6,8 +6,10 @@
     python build_team.py --preview    # also writes preview.html (mock TUM page)
 
 Photos: each member's `photo:` is a file in photos/. The build crops it to a
-circle (PNG with transparent corners) in img/, because the TUM theme has no CSS
-for round or cropped images. People without a photo get an initials placeholder.
+circle (WebP with transparent corners), because the TUM theme has no CSS for
+round or cropped images, and embeds it in team.html as a data: URI, because the
+site's Content-Security-Policy only allows images from *.tum.de and data:.
+People without a photo get an initials placeholder.
 
 CMS constraints (learned on the publications page and the first team test):
 - The cleaner strips <style>, <script>, style="" and <hr>; class attributes stay.
@@ -16,7 +18,8 @@ CMS constraints (learned on the publications page and the first team test):
   ti-plus-circle, ti-dash-circle, ... but no world / school / brand icons.
 """
 import argparse
-import hashlib
+import base64
+import io
 import os
 import re
 import sys
@@ -33,9 +36,7 @@ INPUT_FILE = "members.yaml"
 OUTPUT_FILE = "team.html"
 PREVIEW_TEMPLATE = "preview_template.html"
 PREVIEW_FILE = "preview.html"
-IMG_DIR = "img"
-# Where visitors' browsers load the round photos from.
-PHOTO_BASE = "https://raw.githubusercontent.com/learnsyslab/tum-website-members/refs/heads/main/"
+WEBP_QUALITY = 82
 SITE = "https://www.ce.cit.tum.de"          # for /lsy/... links in the local preview
 
 PHOTO_SIZE = 120                  # member photos, CSS px
@@ -103,7 +104,7 @@ def placeholder(name, side):
 
 
 def round_photo(person, size):
-    """Write img/<slug>.png and return its path relative to the repo root."""
+    """Return the person's photo cropped to a circle, as RGBA."""
     target = 2 * size                       # 2x for sharp photos on high-DPI screens
     src = person.get("photo")
     if src:
@@ -120,18 +121,15 @@ def round_photo(person, size):
         img = placeholder(person["name"], target)
     out = img.convert("RGBA")
     out.putalpha(circle_mask(out.size[0]))
-    os.makedirs(IMG_DIR, exist_ok=True)
-    path = "%s/%s.png" % (IMG_DIR, slug(person["name"]))
-    out.save(path, optimize=True)
-    return path
+    return out
 
 
 def photo_tag(person, size, extra_cls):
-    path = round_photo(person, size)
-    with open(path, "rb") as f:
-        version = hashlib.sha1(f.read()).hexdigest()[:8]   # new URL when the photo changes
-    return ('<img src="%s%s?v=%s" alt="%s" width="%d" height="%d" class="flex-shrink-0 %s">'
-            % (PHOTO_BASE, path, version, esc(person["name"]), size, size, extra_cls))
+    buf = io.BytesIO()
+    round_photo(person, size).save(buf, "WEBP", quality=WEBP_QUALITY, method=6)
+    data = base64.b64encode(buf.getvalue()).decode("ascii")
+    return ('<img src="data:image/webp;base64,%s" alt="%s" width="%d" height="%d" class="flex-shrink-0 %s">'
+            % (data, esc(person["name"]), size, size, extra_cls))
 
 
 # ----------------------------------------------------------------------
@@ -243,11 +241,6 @@ def main():
     with open(INPUT_FILE, encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
-    # Remove round photos of people who are no longer listed.
-    if os.path.isdir(IMG_DIR):
-        for name in os.listdir(IMG_DIR):
-            os.remove(os.path.join(IMG_DIR, name))
-
     html = build(data)
     with open(OUTPUT_FILE, "w", encoding="ascii") as f:
         f.write(html)
@@ -261,13 +254,12 @@ def main():
         if not m.get("photo"):
             print("note: no photo for %s, using initials placeholder" % m["name"])
     n_alumni = sum(len(g.get("entries", [])) for g in data.get("alumni", []))
-    print("Wrote %s: %d people, %d alumni entries." % (OUTPUT_FILE, len(people), n_alumni))
+    print("Wrote %s: %d people, %d alumni entries, %d KB." % (OUTPUT_FILE, len(people), n_alumni, len(html) // 1024))
 
     if args.preview:
         with open(PREVIEW_TEMPLATE, encoding="utf-8") as f:
             tpl = f.read()
-        frag = html.replace(PHOTO_BASE, "")        # use the local img/ files
-        frag = frag.replace('href="/lsy/', 'href="%s/lsy/' % SITE)
+        frag = html.replace('href="/lsy/', 'href="%s/lsy/' % SITE)
         with open(PREVIEW_FILE, "w", encoding="utf-8") as f:
             f.write(tpl.replace("{{CONTENT}}", frag))
         print("Wrote %s." % PREVIEW_FILE)

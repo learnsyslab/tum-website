@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Same image rule as the TUM site (Content-Security-Policy): images only from tum.de or data: URIs. -->
+<meta http-equiv="Content-Security-Policy" content="img-src data: https://*.tum.de">
 <title>Team preview (local mock of the TUM page)</title>
 <!-- Local preview only. Uses the live TUM theme stylesheet, so classes the theme
      lacks show up broken here too. The hashed file name changes when TUM updates

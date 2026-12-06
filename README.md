@@ -10,7 +10,7 @@ Do not edit `team.html` by hand: it is rebuilt from `members.yaml`.
 1. Edit `members.yaml` (on GitHub with the pencil icon is fine). Find your group and add or change your entry:
    ```yaml
    - name: Jane Doe
-     photo: /fileadmin/_processed_/x/y/csm_Jane_Doe_abc123.webp   # ask the admin to upload it
+     photo: photos/jane-doe.jpg      # add the file in the same pull request (square, >= 300 px)
      email: jane.doe@tum.de
      scholar: https://scholar.google.com/citations?user=XXXX
      website: https://janedoe.github.io/
