@@ -1,5 +1,5 @@
 # Sidebar news (TYPO3 page "Kontakt-rechts", CurlContent element "News").
-# Add an item at the top, open a pull request; the Action rebuilds news.html.
+# Add new items at the TOP (newest first), open a pull request; the Action rebuilds news.html.
 #
 #   - date: 2026-12-01            # YYYY-MM-DD, shown as "Dec 2026"
 #     text: Our paper XYZ was accepted at ICRA 2027!
@@ -8,7 +8,7 @@
 #
 # Only the newest MAX_ITEMS (build_news.py) are shown.
 items:
-  - date: 2026-07-15
-    text: "Best Paper Award at the RSS 2026 Diffusion for Robot Learning workshop for our paper [Uncertainty Quantification for Flow-Based Vision-Language-Action Models](https://tum-lsy.github.io/uq_vla/)!"
   - date: 2026-11-01
     text: Three papers accepted at CoRL 2026 in Austin, with our [SMPC2RL](https://pages.rai-inst.com/smpc2rl/) selected as a spotlight!
+  - date: 2026-07-15
+    text: "Best Paper Award at the RSS 2026 Diffusion for Robot Learning workshop for our paper [Uncertainty Quantification for Flow-Based Vision-Language-Action Models](https://tum-lsy.github.io/uq_vla/)!"
