@@ -213,14 +213,25 @@ def professor_block(p):
         body.append('<p class="mb-2">%s</p>' % esc(p["role"]))
     if p.get("quote"):
         body.append('<p class="mb-2"><em>&#8220;%s&#8221;</em></p>' % esc(p["quote"].strip()))
-    # The name links to the profile page; the theme adds its own arrow after
-    # links in headings, so no separate "Read more" is needed.
-    if links_html(p):
-        body.append('<p class="mb-0">%s</p>' % links_html(p))
+    # Name, photo and an arrow icon all link to the profile page (no "Read more" text).
+    icons = links_html(p)
+    if more:
+        icons = (icons + " " if icons else "") + icon_link(
+            more, "Full profile", "circle-arrow-right.svg", 28)
+    if icons:
+        body.append('<p class="mb-0">%s</p>' % icons)
+    # Spacing/no-shrink classes go on the outer element (the flex item): on the
+    # <a> when the photo is a link, otherwise on the <img> itself.
+    spacing = "flex-shrink-0 mb-3 mb-sm-0 me-sm-4"
+    if more:
+        prof_photo = link(more, photo_tag(p, PROF_PHOTO_SIZE, "d-block"),
+                          ' class="%s" title="Full profile"' % spacing)
+    else:
+        prof_photo = photo_tag(p, PROF_PHOTO_SIZE, spacing)
     return ('<h2>Professor</h2>\n'
             '<div class="d-flex flex-column flex-sm-row align-items-sm-center mb-5">\n'
             '  %s\n  <div>\n    %s\n  </div>\n</div>'
-            % (photo_tag(p, PROF_PHOTO_SIZE, "mb-3 mb-sm-0 me-sm-4"), "\n    ".join(body)))
+            % (prof_photo, "\n    ".join(body)))
 
 
 def alumni_entry(e):
