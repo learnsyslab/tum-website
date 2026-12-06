@@ -53,4 +53,4 @@ items:
     text: Our paper XYZ was accepted at ICRA 2027!
     url: https://arxiv.org/abs/...     # optional, https:// only
 ```
-The newest 5 are shown. Preview: `python build_news.py --preview` → `preview_news.html`.
+To link only one word, write it as `[word](https://...)` inside `text`. The newest 5 are shown. Preview: `python build_news.py --preview` → `preview_news.html`.

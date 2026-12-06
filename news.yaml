@@ -3,9 +3,10 @@
 #
 #   - date: 2026-12-01            # YYYY-MM-DD, shown as "Dec 2026"
 #     text: Our paper XYZ was accepted at ICRA 2027!
-#     url: https://arxiv.org/abs/...   # optional, must be https://
+#     url: https://arxiv.org/abs/...   # optional: links the whole text, must be https://
+#   To link only a word, write it in the text as [word](https://...).
 #
 # Only the newest MAX_ITEMS (build_news.py) are shown.
 items:
   - date: 2026-11-01
-    text: Three papers accepted at CoRL 2026 in Austin, with our SMPC2RL selected as a spotlight!
+    text: Three papers accepted at CoRL 2026 in Austin, with our [SMPC2RL](https://pages.rai-inst.com/smpc2rl/) selected as a spotlight!
