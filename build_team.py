@@ -189,7 +189,7 @@ def member_card(m):
     if links_html(m):
         lines.append('<p class="mb-0"><small>%s</small></p>' % links_html(m))
     return ('  <div class="col-12 col-sm-6 col-lg-4">\n'
-            '    <div class="d-flex align-items-center">\n'
+            '    <div class="d-flex align-items-start">\n'
             '      %s\n      <div>\n        %s\n      </div>\n'
             '    </div>\n  </div>'
             % (photo_tag(m, PHOTO_SIZE, "me-3"), "\n        ".join(lines)))
