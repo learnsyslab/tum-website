@@ -8,4 +8,4 @@
 # Only the newest MAX_ITEMS (build_news.py) are shown.
 items:
   - date: 2026-11-01
-    text: Three papers accepted at CoRL 2026 in Austin, with SMPC2RL selected as a spotlight!
+    text: Three papers accepted at CoRL 2026 in Austin, with our SMPC2RL selected as a spotlight!
