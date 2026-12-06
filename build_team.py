@@ -204,7 +204,9 @@ def professor_block(p):
     if links_html(p):
         body.append('<p class="mb-2">%s</p>' % links_html(p))
     if p.get("more"):
-        body.append('<p class="mb-0"><a href="%s">Read more &#8594;</a></p>' % esc(p["more"]))
+        # TUM theme button: solid blue, white bold text, darker on hover.
+        body.append('<p class="mb-0 mt-3"><a href="%s" class="c-button c-button--primary px-4 py-2">'
+                    'Full profile &#8594;</a></p>' % esc(p["more"]))
     return ('<h2>Professor</h2>\n'
             '<div class="d-flex flex-column flex-sm-row align-items-sm-center mb-5">\n'
             '  %s\n  <div>\n    %s\n  </div>\n</div>'

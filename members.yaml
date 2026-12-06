@@ -62,7 +62,7 @@ groups:
         photo: photos/oliver-hausdorfer.webp
         email: oliver.hausdoerfer@tum.de
         scholar: https://scholar.google.com/citations?user=-NHoohwAAAAJ
-        website: http://oliver.hausdoerfer.de/
+        website: https://oliver.hausdoerfer.de/
       - name: Benjamin Bogenberger
         photo: photos/benjamin-bogenberger.webp
         email: benjamin.bogenberger@tum.de
@@ -77,6 +77,7 @@ groups:
         photo: photos/niklas-schluter.webp
         email: niklas.schlueter@tum.de
         scholar: https://scholar.google.com/citations?user=LM0X-vQAAAAJ
+        website: https://niklasschlueter.com/
       - name: Jim Li
         photo: photos/jim-li.webp
         email: yunjin.li@tum.de
