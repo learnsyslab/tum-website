@@ -84,8 +84,7 @@ then `python -m http.server 8000` and open http://localhost:8000/preview_robots.
 welcome heading, URL `https://raw.githubusercontent.com/learnsyslab/tum-website/refs/heads/main/home/banner.html`).
 It shows `home/home_banner.webp`, a 3x2 grid of robot clips (animated WebP, 1464x732),
 which must be uploaded to TUM fileadmin as `fileadmin/w00cgn/lsy/videos/home_banner.webp`.
-Phones get `home/home_banner_small.webp` (half size; large animated WebP plays slowly on
-phones), uploaded next to it as `home_banner_small.webp`.
+The TUM CMS deletes `<picture>` (with the image inside), so there is one file for all screens.
 Upload it as a file and link it from the CurlContent HTML: a TYPO3 image element would
 process the picture and stop the animation.
 
