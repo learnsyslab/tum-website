@@ -86,3 +86,25 @@ It shows `home/home_banner.webp`, a 3x2 grid of robot clips (animated WebP, 1464
 which must be uploaded to TUM fileadmin as `fileadmin/w00cgn/lsy/videos/home_banner.webp`.
 Upload it as a file and link it from the CurlContent HTML: a TYPO3 image element would
 process the picture and stop the animation.
+
+## Home page highlights
+
+`home/highlights.html` is the "Highlights" section on the Home page (CurlContent element
+under the banner, URL `https://raw.githubusercontent.com/learnsyslab/tum-website/refs/heads/main/home/highlights.html`):
+big news such as press releases and awards, the newest 2 shown. Add an item at the top of
+`home/highlights.yaml` with its photo in `home/highlight_photos/` and open a pull request:
+
+```yaml
+highlights:
+  - date: 2026-11-23
+    kicker: In the press
+    title: "Self-reflective" robot recognizes its limitations
+    text: One or two sentences.
+    photo: home/highlight_photos/self-reflective-robot.jpg
+    links:                      # buttons; the first is filled and is also the photo's link
+      - text: TUM press release
+        url: https://www.tum.de/...
+      - text: Video
+        url: https://www.linkedin.com/posts/...
+```
+Preview: `python build_highlights.py --preview` → `preview_highlights.html`.

@@ -1,0 +1,22 @@
+# Home page "Highlights": big news (press releases, awards, media). Newest first;
+# the first 2 are shown. Each item:
+#   date:   YYYY-MM-DD
+#   kicker: small label above the title (e.g. In the press, Award)
+#   title:  headline
+#   text:   one or two sentences; [word](https://...) makes a link
+#   photo:  file in home/highlight_photos/ (any size; shown 16:9, cropped to fill)
+#   links:  list of {text, url}, shown as buttons (first one filled); the first is
+#           also the photo's link
+highlights:
+  - date: 2026-11-23
+    kicker: In the press
+    title: "“Self-reflective” robot recognizes its limitations"
+    text: >-
+      Our vision-language-action models notice when they are unsure, stop and wait for a
+      person to help, and learn new skills without forgetting the old ones.
+    photo: home/highlight_photos/self-reflective-robot.jpg
+    links:
+      - text: TUM press release
+        url: https://www.tum.de/en/news-and-events/all-news/press-releases/details/self-reflective-robot-recognizes-its-limitations
+      - text: Video
+        url: https://www.linkedin.com/posts/learnsyslab_robotics-ai-research-activity-7531046540539482113-vXDs
