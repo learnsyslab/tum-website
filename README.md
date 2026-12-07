@@ -54,3 +54,28 @@ items:
     url: https://arxiv.org/abs/...     # optional, https:// only
 ```
 To link only one word, write it as `[word](https://...)` inside `text`. The newest 5 are shown. Preview: `python build_news.py --preview` → `preview_news.html`.
+
+## Robots page
+
+`robots.html` is the Robots page (Our Lab → Robots, CurlContent element pointing to
+`https://raw.githubusercontent.com/learnsyslab/tum-website-members/refs/heads/main/robots.html`).
+Each robot in `robots.yaml` has a name, a photo in `robot_photos/` (shown whole, never
+cropped), an optional `text:` and a list of demo `videos:`:
+
+```yaml
+  - name: Clearpath Jackal
+    photo: robot_photos/clearpath-jackal.jpg
+    text: Safe crowd navigation with [SICNav-Diffusion](https://...).
+    videos:
+      - url: https://www.youtube.com/watch?v=...      # YouTube (best)
+        title: SICNav-Diffusion
+      - url: /fileadmin/w00cgn/lsy/videos/clip.mp4    # MP4 uploaded to TUM (H.264, see below)
+        title: Live demo
+```
+Video sources the TUM page can play: YouTube links, MP4s uploaded to TUM fileadmin
+(`fileadmin/w00cgn/lsy/videos/`), MP4s on `*.github.io` project pages, and LinkedIn
+posts (shown as LinkedIn's embed, less nice). Clicking a photo opens the demos in the
+theme's lightbox. Phone videos (.MOV, HEVC) need converting first:
+`ffmpeg -i in.MOV -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -vf "scale=-2:'min(720,ih)'" -an -movflags +faststart out.mp4`
+(`-an` drops the sound). Preview: `python build_robots.py --preview`, then
+`python -m http.server 8000` and open http://localhost:8000/preview_robots.html.

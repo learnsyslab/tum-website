@@ -1,0 +1,92 @@
+# Robots page. Each robot: name, photo (file in robot_photos/), optional:
+#   text:  one or two sentences; [word](https://...) makes a link
+#   videos: list of demos, each with a YouTube link, an https .mp4 on *.github.io,
+#           or an .mp4 uploaded to TUM (/fileadmin/w00cgn/lsy/videos/...) and a short title:
+#       videos:
+#         - url: https://www.youtube.com/watch?v=...     (or https://youtu.be/...)
+#           title: Pick-and-place from language
+#     The photo gets a play button; clicking it or a title opens the lightbox,
+#     and its arrows step through this robot's demos.
+robots:
+  - name: Bitcraze Crazyflie 2.0 & 2.1
+    photo: robot_photos/bitcraze-crazyflie-2-0-2-1.jpg
+    text: Policies trained in our GPU-accelerated [Crazyflow](https://learnsyslab.github.io/crazyflow/) simulator and flown on hardware.
+    videos:
+      - url: https://www.youtube.com/watch?v=QhOUePHSmyA
+        title: Vision-based flight
+      - url: https://www.youtube.com/watch?v=C4c8QEGulXQ
+        title: Racing
+      - url: https://www.youtube.com/watch?v=isHuQqZSapo
+        title: Sim-to-real
+      - url: https://www.youtube.com/watch?v=aMqMMVWMIuw
+        title: Obstacle avoidance (MPPI)
+  - name: Swarm of Bitcraze Crazyflies
+    photo: robot_photos/swarm-of-bitcraze-crazyflies.jpg
+    text: Drone choreographies to music with SwarmGPT.
+    videos:
+      - url: https://www.youtube.com/watch?v=a-4-afszP8w
+        title: Clair de Lune (8 drones)
+      - url: https://www.youtube.com/watch?v=iabmLwW8SWQ
+        title: 20 drones in Crazyflow
+  - name: Franka Emika FR3 Teleoperation
+    photo: robot_photos/franka-emika-fr3-teleoperation.jpg
+    text: Leader-follower teleoperation with our compliant [CRISP](https://learnsyslab.github.io/crisp_controllers/) controllers.
+    videos:
+      - url: https://learnsyslab.github.io/crisp_controllers/media/pap_demo.mp4
+        title: Pick and place
+      - url: https://learnsyslab.github.io/crisp_controllers/media/teleoperation.mp4
+        title: Teleoperation
+      - url: https://learnsyslab.github.io/crisp_controllers/media/crisp_fr3_test.mp4
+        title: Tracking test
+  - name: Clearpath Jackal
+    photo: robot_photos/clearpath-jackal.jpg
+    text: Safe crowd navigation with [SICNav-Diffusion](https://sepehr.fyi/projects/sicnav_diffusion/), demonstrated live at ICRA 2026.
+    videos:
+      - url: https://www.youtube.com/watch?v=GpclV9MiNTA
+        title: SICNav-Diffusion
+      - url: https://www.linkedin.com/posts/sepehr-samavi_icra-autonomously-sicnav-ugcPost-7468307007511633920-oWpW
+        title: Live at ICRA 2026 (LinkedIn)
+  - name: Self-build drone for outdoor exploration and inspection
+    photo: robot_photos/self-build-drone-for-outdoor-exploration.jpg
+  - name: "Guest robot: TRLC-DK1 from The Robot Learning Company"
+    photo: robot_photos/guest-robot-trlc-dk1-from-the-robot-lear.jpg
+    text: Used in our [multi-view latent action pretraining](https://learnsyslab.github.io/multiview_latent_action_pretraining/) work.
+    videos:
+      - url: https://learnsyslab.github.io/multiview_latent_action_pretraining/video/paper_video.mp4
+        title: Multi-view latent action pretraining
+  - name: Hello Robot Stretch RE3
+    photo: robot_photos/hello-robot-stretch-re3.jpg
+    videos:
+      - url: https://www.youtube.com/watch?v=nUouwHUZPWQ
+        title: Open-vocabulary semantic exploration
+  - name: Ridgeback with Universal Robots UR10e
+    photo: robot_photos/ridgeback-with-universal-robots-ur10e.jpg
+    videos:
+      - url: https://www.youtube.com/watch?v=r6F8BzTJqfg
+        title: Hanging-tray object transportation
+      - url: https://www.linkedin.com/posts/learnsyslab_robotics-perception-safety-activity-7526524197095796736-1gsN
+        title: Active perception for safe navigation (LinkedIn)
+  - name: 3x Franka Emika FR3
+    photo: robot_photos/3x-franka-emika-fr3.jpg
+    videos:
+      - url: https://www.youtube.com/watch?v=sL9iW_3nJvQ
+        title: Semantically safe manipulation
+      - url: https://tum-lsy.github.io/clare/static/videos/CLARE.mp4
+        title: CLARE continual learning
+  - name: Duatic DynaArm
+    photo: robot_photos/duatic-dynaarm.jpg
+    text: Now mounted on a Clearpath mobile base.
+    videos:
+      - url: https://youtu.be/K0PYEXqovhg
+        title: ArtReveal
+      - url: https://learnsyslab.github.io/crisp_controllers/media/dynaarm_video.mp4
+        title: CRISP controller
+  - name: Bambu Lab H2D 3D Printer
+    photo: robot_photos/bambu-lab-h2d-3d-printer.jpg
+  - name: "Humanoid Unitree \"Jim1\" G1: our newest member"
+    photo: robot_photos/humanoid-unitree-jim1-g1-our-newest-memb.jpg
+    videos:
+      - url: /fileadmin/w00cgn/lsy/videos/g1_demo_1.mp4
+        title: Box pick-and-place
+      - url: /fileadmin/w00cgn/lsy/videos/g1_demo_2.mp4
+        title: Pushing a cart
