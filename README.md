@@ -72,7 +72,7 @@ over the photo:
 Loops are animated WebP images (the TUM CMS deletes `<video>` tags, but keeps
 images), uploaded to TUM fileadmin (`fileadmin/w00cgn/lsy/videos/`); keep a copy in
 `robot_loops/`. To make one, cut a few seconds of the best moment, crop to 4:3:
-`ffmpeg -ss 12 -t 6 -i in.mp4 -vf "crop=ih*4/3:ih,scale=480:360:flags=lanczos,fps=12,drawbox=y=355:w=480:h=5:color=0xf0f5fa:t=fill" -c:v libwebp_anim -q:v 55 -loop 0 -an robot_loops/loop_<robot>.webp`
+`ffmpeg -ss 12 -t 6 -i in.mp4 -vf "crop=ih*4/3:ih,scale=640:480:flags=lanczos,fps=15,drawbox=y=474:w=640:h=6:color=0xf0f5fa:t=fill" -c:v libwebp_anim -q:v 75 -loop 0 -an robot_loops/loop_<robot>.webp`
 (`-ss` start, `-t` length; add `setpts=PTS/2,` before `scale` for 2x speed; the drawbox
 paints the bottom rows in the card colour, which hides a seam; raise `-q:v` for dark
 clips). Until the file is uploaded, the card simply shows the photo. Preview: `python build_robots.py --preview`,

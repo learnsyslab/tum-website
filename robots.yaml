@@ -1,7 +1,7 @@
 # Robots page. Each robot: name, photo (file in robot_photos/), optional:
 #   tag:   short category label shown on the image (e.g. Drone)
 #   text:  one or two sentences; [word](https://...) makes a link
-#   loop:  a short clip that plays over the photo (animated .webp, 480x360; see README).
+#   loop:  a short clip that plays over the photo (animated .webp, 640x480; see README).
 #          Keep the clip in robot_loops/, upload it to /fileadmin/w00cgn/lsy/videos/
 #          on the TUM site, and give that path here.
 robots:
