@@ -72,7 +72,8 @@ over the photo:
 Loops must be uploaded to TUM fileadmin (`fileadmin/w00cgn/lsy/videos/`): the TUM site
 only plays videos from its own server. Keep a copy in `robot_loops/`. To make one, cut
 4-8 s of the best moment, crop to 4:3 and drop the sound, e.g.:
-`ffmpeg -ss 12 -t 6 -i in.mp4 -vf "crop=ih*4/3:ih,scale=640:480,fps=24" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -an -movflags +faststart robot_loops/loop_<robot>.mp4`
-(`-ss` start, `-t` length; add `setpts=PTS/2` to the filter for 2x speed). Until the
+`ffmpeg -ss 12 -t 6 -i in.mp4 -vf "crop=ih*4/3:ih,scale=640:480,fps=24,drawbox=y=474:w=640:h=6:color=0xf0f5fa:t=fill" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -an -movflags +faststart robot_loops/loop_<robot>.mp4`
+(`-ss` start, `-t` length; add `setpts=PTS/2` to the filter for 2x speed; the drawbox
+paints the bottom rows in the card colour, which hides a seam under the clip). Until the
 file is uploaded, the card simply shows the photo. Preview: `python build_robots.py --preview`,
 then `python -m http.server 8000` and open http://localhost:8000/preview_robots.html.
