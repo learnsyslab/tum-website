@@ -1,44 +1,58 @@
 # Robots page. Each robot: name, photo (file in robot_photos/), optional:
+#   tag:   short category label shown on the image (e.g. Drone)
 #   text:  one or two sentences; [word](https://...) makes a link
 #   loop:  a silent 4-8 s clip that plays over the photo (640x480 .mp4, muted).
 #          Keep the clip in robot_loops/, upload it to /fileadmin/w00cgn/lsy/videos/
 #          on the TUM site, and give that path here.
 robots:
   - name: Bitcraze Crazyflie 2.0 & 2.1
+    tag: Drone
     photo: robot_photos/bitcraze-crazyflie-2-0-2-1.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_bitcraze-crazyflie-2-0-2-1.mp4
     text: Policies trained in our GPU-accelerated [Crazyflow](https://learnsyslab.github.io/crazyflow/) simulator and flown on hardware.
   - name: Swarm of Bitcraze Crazyflies
+    tag: Multi-robot
     photo: robot_photos/swarm-of-bitcraze-crazyflies.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_swarm-of-bitcraze-crazyflies.mp4
     text: Drone choreographies to music with SwarmGPT.
   - name: Franka Emika FR3 Teleoperation
+    tag: Manipulation
     photo: robot_photos/franka-emika-fr3-teleoperation.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_franka-emika-fr3-teleoperation.mp4
     text: Leader-follower teleoperation with our compliant [CRISP](https://learnsyslab.github.io/crisp_controllers/) controllers.
   - name: Clearpath Jackal
+    tag: Crowd navigation
     photo: robot_photos/clearpath-jackal.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_clearpath-jackal.mp4
     text: Safe crowd navigation with [SICNav-Diffusion](https://sepehr.fyi/projects/sicnav_diffusion/), demonstrated live at ICRA 2026.
   - name: "Guest robot: TRLC-DK1 from The Robot Learning Company"
+    tag: Manipulation
     photo: robot_photos/guest-robot-trlc-dk1-from-the-robot-lear.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_guest-robot-trlc-dk1.mp4
   - name: Hello Robot Stretch RE3
+    tag: Mobile manipulation
     photo: robot_photos/hello-robot-stretch-re3.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_hello-robot-stretch-re3.mp4
   - name: Ridgeback with Universal Robots UR10e
+    tag: Mobile manipulation
     photo: robot_photos/ridgeback-with-universal-robots-ur10e.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_ridgeback-with-universal-robots-ur10e.mp4
   - name: 3x Franka Emika FR3
+    tag: Manipulation
     photo: robot_photos/3x-franka-emika-fr3.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_3x-franka-emika-fr3.mp4
   - name: Duatic DynaArm
+    tag: Mobile manipulation
     photo: robot_photos/duatic-dynaarm.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_duatic-dynaarm.mp4
     text: Now mounted on a Clearpath mobile base.
   - name: "Humanoid Unitree \"Jim1\" G1: our newest member"
+    tag: Humanoid
     photo: robot_photos/humanoid-unitree-jim1-g1-our-newest-memb.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_humanoid-g1.mp4
   - name: Self-build drone for outdoor exploration and inspection
+    tag: Drone
     photo: robot_photos/self-build-drone-for-outdoor-exploration.jpg
   - name: Bambu Lab H2D 3D Printer
+    tag: Lab tools
     photo: robot_photos/bambu-lab-h2d-3d-printer.jpg

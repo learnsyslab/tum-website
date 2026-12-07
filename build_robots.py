@@ -19,7 +19,7 @@ import io
 import re
 
 import yaml
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 from build_team import esc, link, SITE
 
@@ -31,6 +31,11 @@ PREVIEW_FILE = "preview_robots.html"
 FRAME_W, FRAME_H = 800, 600       # 4:3 card image
 WEBP_QUALITY = 78
 TUM_VIDEO = re.compile(r"^/fileadmin/.+\.(mp4|webm)$", re.I)
+CARD_BG = "#f0f5fa"               # background of the theme's .c-card--box
+TUM_BLUE = "#3070b3"
+CORNER = 18                       # rounded-corner radius, in frame pixels
+SEAM = 8                          # bottom rows painted in the card colour (frame pixels); the
+                                  # loops have the same 1.25 % strip (drawbox, see README)
 
 
 def rich_text(text):
@@ -50,9 +55,68 @@ def frame_photo(path):
     bg = ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(28))).enhance(0.7)
     fg = ImageOps.contain(img, (FRAME_W, FRAME_H), Image.LANCZOS)
     bg.paste(fg, ((FRAME_W - fg.width) // 2, (FRAME_H - fg.height) // 2))
+    # Same rounded corners and bottom seam as the overlay, baked in: the overlay can
+    # render a pixel short of the photo, and a sliver of the photo would show.
+    mask = Image.new("L", bg.size, 0)
+    d = ImageDraw.Draw(mask)
+    d.rounded_rectangle((0, 0, FRAME_W - 1, FRAME_H - 1 - SEAM), radius=CORNER, fill=255)
+    bg = Image.composite(bg, Image.new("RGB", bg.size, CARD_BG), mask)
     buf = io.BytesIO()
     bg.save(buf, "WEBP", quality=WEBP_QUALITY, method=6)
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def frame_overlay(tag):
+    """Transparent SVG laid over the photo/loop: rounded corners (painted in the card
+    colour, as the TUM CMS strips CSS) and, with `tag`, a label in the top-left."""
+    w, h, c = FRAME_W, FRAME_H, CORNER
+    # One path per corner: square minus quarter circle.
+    corners = (
+        '<path d="M0 0H{c}A{c} {c} 0 0 0 0 {c}Z" fill="{bg}"/>'
+        '<path d="M{w} 0V{c}A{c} {c} 0 0 0 {wc} 0Z" fill="{bg}"/>'
+        '<path d="M0 {h}V{hc}A{c} {c} 0 0 0 {c} {h}Z" fill="{bg}"/>'
+        '<path d="M{w} {h}H{wc}A{c} {c} 0 0 0 {w} {hc}Z" fill="{bg}"/>'
+        # The clip can end a pixel above the photo's edge: cover that seam.
+        '<rect y="{hs}" width="{w}" height="{s}" fill="{bg}"/>'
+    ).format(c=c, w=w, h=h - SEAM, wc=w - c, hc=h - SEAM - c, hs=h - SEAM, s=SEAM, bg=CARD_BG)
+    label = ""
+    if tag:
+        text = esc(tag.upper())
+        tw = int(len(tag) * 15.5) + 40
+        label = ('<rect x="24" y="24" width="%d" height="44" rx="22" fill="%s"/>'
+                 '<text x="%d" y="54" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, '
+                 'sans-serif" font-size="21" font-weight="700" letter-spacing="1.5">%s</text>'
+                 % (tw, TUM_BLUE, 24 + tw // 2, text))
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">%s%s</svg>'
+           % (w, h, corners, label))
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode("ascii")
+
+
+TILE_R = 12                       # rounded-corner radius of the tile, in CSS pixels
+PAGE_BG = "#fff"
+
+
+def tile_corners():
+    """Four small images that round the tile's corners: each paints the page colour
+    outside a quarter circle (the TUM CMS strips CSS, so no border-radius)."""
+    r = TILE_R
+    paths = {  # corner -> (classes, path of the area outside the arc)
+        "tl": ("top-0 start-0", "M0 0H{r}A{r} {r} 0 0 0 0 {r}Z"),
+        "tr": ("top-0 end-0", "M{r} 0V{r}A{r} {r} 0 0 0 0 0Z"),
+        "bl": ("bottom-0 start-0", "M0 {r}V0A{r} {r} 0 0 0 {r} {r}Z"),
+        "br": ("bottom-0 end-0", "M{r} {r}H0A{r} {r} 0 0 0 {r} 0Z"),
+    }
+    out = []
+    for cls, d in paths.values():
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {r} {r}"><path d="%s" fill="%s"/></svg>'
+               % (d, PAGE_BG)).format(r=r)
+        uri = "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode("ascii")
+        out.append('<img src="%s" alt="" width="%d" height="%d" class="position-absolute %s">'
+                   % (uri, r, r, cls))
+    return "".join(out)
+
+
+CORNERS = None
 
 
 def card(r):
@@ -65,11 +129,20 @@ def card(r):
         media = ('<div class="position-relative">%s<video src="%s" autoplay muted loop playsinline '
                  'disablepictureinpicture aria-hidden="true" class="position-absolute top-0 start-0 w-100">'
                  '</video></div>' % (media, esc(r["loop"])))
+    overlay = ('<img src="%s" alt="" width="%d" height="%d" class="position-absolute top-0 start-0 w-100">'
+               % (frame_overlay(r.get("tag")), FRAME_W, FRAME_H))
+    if not media.startswith('<div class="position-relative">'):
+        media = '<div class="position-relative">%s</div>' % media
+    media = media[:-len("</div>")] + overlay + "</div>"
     body = ['<h3 class="h5 mt-3 mb-1">%s</h3>' % name]
     if r.get("text"):
         body.append('<p class="mb-0"><small>%s</small></p>' % rich_text(r["text"]))
-    return ('  <div class="col-12 col-md-6">\n    %s\n    %s\n  </div>'
-            % (media, "\n    ".join(body)))
+    # The column stretches to the row's height (flex); the box inside fills it, so
+    # boxes in one row are equally tall.
+    global CORNERS
+    CORNERS = CORNERS or tile_corners()
+    return ('  <div class="col-12 col-md-6 d-flex">\n   <div class="c-card c-card--box position-relative">\n'
+            '    %s\n    %s\n    %s\n   </div>\n  </div>' % (media, "\n    ".join(body), CORNERS))
 
 
 def build(data):
