@@ -146,7 +146,8 @@ def card(r):
 
 
 def build(data):
-    return ('<div class="row g-4 mb-4">\n%s\n</div>\n'
+    # robots-loops-img: marker class, to see on the live page which build TUM fetched.
+    return ('<div class="row g-4 mb-4 robots-loops-img">\n%s\n</div>\n'
             % "\n".join(card(r) for r in data.get("robots", [])))
 
 
