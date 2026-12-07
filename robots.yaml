@@ -14,7 +14,7 @@ robots:
     tag: Multi-robot
     photo: robot_photos/swarm-of-bitcraze-crazyflies.jpg
     loop: /fileadmin/w00cgn/lsy/videos/loop_swarm-of-bitcraze-crazyflies.webp
-    text: Drone choreographies to music with SwarmGPT.
+    text: Drone choreographies to music with [SwarmGPT](https://arxiv.org/abs/2412.08428).
   - name: Franka Emika FR3 Teleoperation
     tag: Manipulation
     photo: robot_photos/franka-emika-fr3-teleoperation.jpg
