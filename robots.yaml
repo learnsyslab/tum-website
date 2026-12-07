@@ -1,13 +1,14 @@
 # Robots page. Each robot: name, photo (file in robot_photos/), optional:
 #   text:  one or two sentences; [word](https://...) makes a link
+#   loop:  a silent 4-6 s clip (640x480 .mp4 on TUM, see robot_loops/) that plays
+#          on the card instead of the still photo
 #   videos: list of demos, each with a YouTube link, an https .mp4 on *.github.io,
 #           or an .mp4 uploaded to TUM (/fileadmin/w00cgn/lsy/videos/...) and a short title:
 #       videos:
 #         - url: https://www.youtube.com/watch?v=...     (or https://youtu.be/...)
 #           title: Pick-and-place from language
-#           portrait: true     (only for an upright phone video on TUM)
-#     The photo gets a play button; clicking it or a title unfolds the player
-#     under the card, on the same page.
+#     The photo gets a play button; clicking it or a title plays the demo in the
+#     photo's place, on the same page (click the title again to close it).
 robots:
   - name: Bitcraze Crazyflie 2.0 & 2.1
     photo: robot_photos/bitcraze-crazyflie-2-0-2-1.jpg
@@ -41,13 +42,13 @@ robots:
         title: Tracking test
   - name: Clearpath Jackal
     photo: robot_photos/clearpath-jackal.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_clearpath-jackal.mp4
     text: Safe crowd navigation with [SICNav-Diffusion](https://sepehr.fyi/projects/sicnav_diffusion/), demonstrated live at ICRA 2026.
     videos:
       - url: https://www.youtube.com/watch?v=GpclV9MiNTA
         title: SICNav-Diffusion
       - url: /fileadmin/w00cgn/lsy/videos/jackal_demo_icra.mp4
         title: Live at ICRA 2026
-        portrait: true
   - name: "Guest robot: TRLC-DK1 from The Robot Learning Company"
     photo: robot_photos/guest-robot-trlc-dk1-from-the-robot-lear.jpg
   - name: Hello Robot Stretch RE3
@@ -57,6 +58,7 @@ robots:
         title: Open-vocabulary semantic exploration
   - name: Ridgeback with Universal Robots UR10e
     photo: robot_photos/ridgeback-with-universal-robots-ur10e.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_ridgeback-with-universal-robots-ur10e.mp4
     videos:
       - url: https://www.youtube.com/watch?v=r6F8BzTJqfg
         title: Hanging-tray object transportation
@@ -64,6 +66,7 @@ robots:
         title: Active perception for safe navigation
   - name: 3x Franka Emika FR3
     photo: robot_photos/3x-franka-emika-fr3.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_3x-franka-emika-fr3.mp4
     videos:
       - url: https://www.youtube.com/watch?v=sL9iW_3nJvQ
         title: Semantically safe manipulation
@@ -71,6 +74,7 @@ robots:
         title: CLARE continual learning
   - name: Duatic DynaArm
     photo: robot_photos/duatic-dynaarm.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_duatic-dynaarm.mp4
     text: Now mounted on a Clearpath mobile base.
     videos:
       - url: https://youtu.be/K0PYEXqovhg
@@ -79,6 +83,7 @@ robots:
         title: CRISP controller
   - name: "Humanoid Unitree \"Jim1\" G1: our newest member"
     photo: robot_photos/humanoid-unitree-jim1-g1-our-newest-memb.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_humanoid-g1.mp4
     videos:
       - url: /fileadmin/w00cgn/lsy/videos/g1_demo_1.mp4
         title: Box pick-and-place
