@@ -3,9 +3,9 @@ name: Build team, news and robots pages
 on:
   push:
     branches: [main]
-    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**", "video_posters/**"]
+    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**"]
   pull_request:
-    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**", "video_posters/**"]
+    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**"]
   workflow_dispatch:
 
 permissions:

@@ -60,22 +60,19 @@ To link only one word, write it as `[word](https://...)` inside `text`. The newe
 `robots.html` is the Robots page (Our Lab → Robots, CurlContent element pointing to
 `https://raw.githubusercontent.com/learnsyslab/tum-website-members/refs/heads/main/robots.html`).
 Each robot in `robots.yaml` has a name, a photo in `robot_photos/` (shown whole, never
-cropped), an optional `text:` and a list of demo `videos:`:
+cropped), an optional `text:` and an optional `loop:`, a short silent clip that plays
+over the photo:
 
 ```yaml
   - name: Clearpath Jackal
     photo: robot_photos/clearpath-jackal.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_clearpath-jackal.mp4
     text: Safe crowd navigation with [SICNav-Diffusion](https://...).
-    videos:
-      - url: https://www.youtube.com/watch?v=...      # YouTube (best)
-        title: SICNav-Diffusion
-      - url: /fileadmin/w00cgn/lsy/videos/clip.mp4    # MP4 uploaded to TUM (H.264, see below)
-        title: Live demo
 ```
-Video sources the TUM page can play: YouTube links, MP4s uploaded to TUM fileadmin
-(`fileadmin/w00cgn/lsy/videos/`), MP4s on `*.github.io` project pages, and LinkedIn
-posts (shown as LinkedIn's embed, less nice). Clicking a photo opens the demos in the
-theme's lightbox. Phone videos (.MOV, HEVC) need converting first:
-`ffmpeg -i in.MOV -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -vf "scale=-2:'min(720,ih)'" -an -movflags +faststart out.mp4`
-(`-an` drops the sound). Preview: `python build_robots.py --preview`, then
-`python -m http.server 8000` and open http://localhost:8000/preview_robots.html.
+Loops must be uploaded to TUM fileadmin (`fileadmin/w00cgn/lsy/videos/`): the TUM site
+only plays videos from its own server. Keep a copy in `robot_loops/`. To make one, cut
+4-8 s of the best moment, crop to 4:3 and drop the sound, e.g.:
+`ffmpeg -ss 12 -t 6 -i in.mp4 -vf "crop=ih*4/3:ih,scale=640:480,fps=24" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -an -movflags +faststart robot_loops/loop_<robot>.mp4`
+(`-ss` start, `-t` length; add `setpts=PTS/2` to the filter for 2x speed). Until the
+file is uploaded, the card simply shows the photo. Preview: `python build_robots.py --preview`,
+then `python -m http.server 8000` and open http://localhost:8000/preview_robots.html.
