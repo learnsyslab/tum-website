@@ -20,3 +20,15 @@ highlights:
         url: https://www.tum.de/en/news-and-events/all-news/press-releases/details/self-reflective-robot-recognizes-its-limitations
       - text: Video
         url: https://www.youtube.com/watch?v=PYpnm5gD0iw
+  - date: 2026-03-12
+    kicker: In the press
+    title: Search robot thinks for itself
+    text: >-
+      Our robot finds lost objects on request: it combines the common sense of a language
+      model with a 3D map of the room, and notices when things have moved.
+    photo: home/highlight_photos/search-robot.jpg
+    links:
+      - text: TUM press release
+        url: https://www.tum.de/en/news-and-events/all-news/press-releases/details/search-robot-thinks-for-itself
+      - text: Video
+        url: https://www.youtube.com/watch?v=nUouwHUZPWQ
