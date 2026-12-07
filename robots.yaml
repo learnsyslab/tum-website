@@ -8,7 +8,7 @@
 #         - url: https://www.youtube.com/watch?v=...     (or https://youtu.be/...)
 #           title: Pick-and-place from language
 #     The photo gets a play button; clicking it or a title plays the demo in the
-#     photo's place, on the same page (click the title again to close it).
+#     photo's place, on the same page ("Close" goes back to the photo).
 robots:
   - name: Bitcraze Crazyflie 2.0 & 2.1
     photo: robot_photos/bitcraze-crazyflie-2-0-2-1.jpg
@@ -32,6 +32,7 @@ robots:
         title: 20 drones in Crazyflow
   - name: Franka Emika FR3 Teleoperation
     photo: robot_photos/franka-emika-fr3-teleoperation.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_franka-emika-fr3-teleoperation.mp4
     text: Leader-follower teleoperation with our compliant [CRISP](https://learnsyslab.github.io/crisp_controllers/) controllers.
     videos:
       - url: https://learnsyslab.github.io/crisp_controllers/media/pap_demo.mp4

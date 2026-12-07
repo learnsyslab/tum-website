@@ -11,7 +11,7 @@ Photos are shown whole (never cropped) in a 4:3 frame; the space around them is
 filled with a blurred copy of the same photo, so every card has the same size.
 
 Demo videos play inside the page: clicking the photo or a demo title opens the
-player in the photo's place (Bootstrap collapse, which the TUM theme always loads).
+player in the photo's place (Bootstrap tabs, which the TUM theme always loads).
 TUM's CSP allows YouTube/LinkedIn/*.github.io frames, <video> from the TUM server
 itself, and images from data: URIs.
 """
@@ -161,13 +161,12 @@ def poster_of(url, play=True):
     return frame_photo(path, play) if os.path.exists(path) else None
 
 
-def player(v, name, pid, key):
-    """One demo's player. It is a direct child of the card's 4:3 frame (.ratio), so
-    when opened it fills the frame and covers the photo: nothing below moves. The
-    theme pads every .collapse inside CurlContent; p-0/border-0 undo that."""
+def player(v, name, pid):
+    """One demo's player: a tab pane directly inside the card's 4:3 frame (.ratio),
+    so when shown it fills the frame and covers the photo; nothing below moves.
+    Bootstrap tabs switch instantly (collapse would slide, and the theme pads it)."""
     title = "%s &#8211; %s" % (name, esc(v["title"]))
-    attrs = ('id="%s" class="collapse p-0 border-0 bg-dark" data-bs-parent="#demos-%s" title="%s"'
-             % (pid, key, title))
+    attrs = 'id="%s" class="tab-pane bg-dark" title="%s"' % (pid, title)
     if v["kind"] == "tum":         # same-origin MP4: allowed in <video> by the CSP
         poster = poster_of(v["url"])
         return ('<video src="%s" %s%s controls preload="none" playsinline muted></video>'
@@ -189,7 +188,7 @@ def player(v, name, pid, key):
 def card(r):
     """4:3 frame with the photo (or its silent loop). With demos, the photo and the
     demo titles open a player that replaces the photo inside the same frame
-    (Bootstrap collapse, which the TUM theme always loads; one demo at a time).
+    (Bootstrap tabs, which the TUM theme always loads; one demo at a time).
     The titles link to the video itself, in case the CMS ever drops the players."""
     name = esc(r["name"])
     vids = videos_of(r)
@@ -202,18 +201,23 @@ def card(r):
             'aria-hidden="true" class="position-absolute top-0 start-0 w-100"></video>'
             % esc(r["loop"]) if r.get("loop") else "")
 
-    def toggle(i, inner, extra=""):
-        pid = "demo-%s-%d" % (key, i)
-        return ('<a href="%s" data-bs-toggle="collapse" data-bs-target="#%s" role="button" '
-                'aria-expanded="false" aria-controls="%s"%s>%s</a>' % (esc(vids[i]["url"]), pid, pid, extra, inner))
+    def toggle(target, href, inner, extra=""):
+        return ('<a href="%s" data-bs-toggle="tab" data-bs-target="#%s" aria-controls="%s"%s>%s</a>'
+                % (href, target, target, extra, inner))
+
+    def pane(i):
+        return "demo-%s-%s" % (key, i)
 
     if vids:
         overlay = ('<img src="%s" alt="" width="%d" height="%d" '
                    'class="position-absolute top-0 start-0 w-100">'
                    % (overlay_uri(len(vids), button=not loop), FRAME_W, FRAME_H))
-        players = "".join(player(v, name, "demo-%s-%d" % (key, i), key) for i, v in enumerate(vids))
-        media = ('<div class="ratio ratio-4x3" id="demos-%s">%s%s</div>'
-                 % (key, toggle(0, photo + loop + overlay, ' title="Play the demo video" class="d-block"'), players))
+        players = "".join(player(v, name, pane(i)) for i, v in enumerate(vids))
+        # The photo is no pane, so it always shows underneath; "Close" shows the
+        # empty pane, which hides the open player.
+        media = ('<div class="ratio ratio-4x3 tab-content">%s<div class="tab-pane" id="%s"></div>%s</div>'
+                 % (toggle(pane(0), esc(vids[0]["url"]), photo + loop + overlay,
+                           ' title="Play the demo video" class="d-block"'), pane("x"), players))
     elif loop:
         media = '<div class="position-relative">%s%s</div>' % (photo, loop)
     else:
@@ -224,10 +228,14 @@ def card(r):
         body.append('<p class="mb-1"><small>%s</small></p>' % rich_text(r["text"]))
     if vids:
         items = "".join('<li class="list-inline-item"><small>%s</small></li>'
-                        % toggle(i, "&#9654; " + esc(v["title"])) for i, v in enumerate(vids))
+                        % toggle(pane(i), esc(v["url"]), "&#9654; " + esc(v["title"]))
+                        for i, v in enumerate(vids))
+        items += ('<li class="list-inline-item"><small>%s</small></li>'
+                  % toggle(pane("x"), "#", "&#10005; Close", ' title="Back to the photo"'))
         body.append('<ul class="list-inline mb-0">%s</ul>' % items)
-    return ('  <div class="col-12 col-md-6">\n    %s\n    %s\n  </div>'
-            % (media, "\n    ".join(body)))
+    # role="tablist" lets Bootstrap's tab plugin treat the whole card as one group.
+    return ('  <div class="col-12 col-md-6"%s>\n    %s\n    %s\n  </div>'
+            % (' role="tablist"' if vids else "", media, "\n    ".join(body)))
 
 
 def build(data):
