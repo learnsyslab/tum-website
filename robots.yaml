@@ -12,6 +12,7 @@
 robots:
   - name: Bitcraze Crazyflie 2.0 & 2.1
     photo: robot_photos/bitcraze-crazyflie-2-0-2-1.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_bitcraze-crazyflie-2-0-2-1.mp4
     text: Policies trained in our GPU-accelerated [Crazyflow](https://learnsyslab.github.io/crazyflow/) simulator and flown on hardware.
     videos:
       - url: https://www.youtube.com/watch?v=QhOUePHSmyA
@@ -24,6 +25,7 @@ robots:
         title: Obstacle avoidance (MPPI)
   - name: Swarm of Bitcraze Crazyflies
     photo: robot_photos/swarm-of-bitcraze-crazyflies.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_swarm-of-bitcraze-crazyflies.mp4
     text: Drone choreographies to music with SwarmGPT.
     videos:
       - url: https://www.youtube.com/watch?v=a-4-afszP8w
@@ -54,6 +56,7 @@ robots:
     photo: robot_photos/guest-robot-trlc-dk1-from-the-robot-lear.jpg
   - name: Hello Robot Stretch RE3
     photo: robot_photos/hello-robot-stretch-re3.jpg
+    loop: /fileadmin/w00cgn/lsy/videos/loop_hello-robot-stretch-re3.mp4
     videos:
       - url: https://www.youtube.com/watch?v=nUouwHUZPWQ
         title: Open-vocabulary semantic exploration
