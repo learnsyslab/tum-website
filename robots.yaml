@@ -48,10 +48,6 @@ robots:
         title: Live at ICRA 2026 (LinkedIn)
   - name: "Guest robot: TRLC-DK1 from The Robot Learning Company"
     photo: robot_photos/guest-robot-trlc-dk1-from-the-robot-lear.jpg
-    text: Used in our [multi-view latent action pretraining](https://learnsyslab.github.io/multiview_latent_action_pretraining/) work.
-    videos:
-      - url: https://learnsyslab.github.io/multiview_latent_action_pretraining/video/paper_video.mp4
-        title: Multi-view latent action pretraining
   - name: Hello Robot Stretch RE3
     photo: robot_photos/hello-robot-stretch-re3.jpg
     videos:
