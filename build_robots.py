@@ -10,11 +10,11 @@ Serve the preview over http, not file:// (YouTube refuses to play without a refe
 Photos are shown whole (never cropped) in a 4:3 frame; the space around them is
 filled with a blurred copy of the same photo, so every card has the same size.
 
-Demo videos open in the TUM theme's own Fancybox lightbox: it is bound to every
-[data-fancybox] link on the page, plays YouTube via youtube-nocookie and stops the
-video on close. Each robot's demos form one gallery (arrows step through them);
-the photo is a trigger for that gallery. Without Fancybox on the page, the links
-simply open YouTube. TUM's CSP allows YouTube frames and images from data: URIs.
+Demo videos play inside the page: clicking the photo or a demo title unfolds a
+player under the card (Bootstrap collapse; the TUM theme always loads Bootstrap,
+but only loads its Fancybox lightbox on pages with a click-to-enlarge image).
+TUM's CSP allows YouTube/LinkedIn/*.github.io frames, <video> from the TUM server
+itself, and images from data: URIs.
 """
 import argparse
 import base64
@@ -55,12 +55,12 @@ def youtube_url(url):
 
 # Video files (e.g. on a project page) must be on a host the TUM CSP allows in
 # frames (*.github.io, *.tum.de, ...): <video> from other hosts is blocked, so the
-# lightbox opens them as an iframe, where the browser plays them natively.
+# page shows them in an iframe, where the browser plays them natively.
 FILE_VIDEO = re.compile(r"^https://[^/]+\.(github\.io|tum\.de)/.+\.(mp4|webm)$", re.I)
 # Video files on the TUM server itself (/fileadmin/...) are same-origin, so the
-# CSP lets the lightbox play them in its own <video> player (Fancybox "html5video").
+# CSP lets the page play them in a plain <video> player.
 TUM_VIDEO = re.compile(r"^/fileadmin/.+\.(mp4|webm)$", re.I)
-# LinkedIn posts with a native video: the lightbox shows LinkedIn's official embed
+# LinkedIn posts with a native video: the player is LinkedIn's official embed
 # (www.linkedin.com is allowed in frames by the TUM CSP); the plain link opens the post.
 LINKEDIN_POST = re.compile(r"^https://(?:[a-z]+\.)?linkedin\.com/posts/[^?#]*?(activity|ugcPost)-(\d+)", re.I)
 
@@ -83,7 +83,8 @@ def videos_of(r):
             kind = "file"
         else:
             url, kind = youtube_url(url), "youtube"
-        item = {"url": url, "kind": kind, "title": v.get("title") or "Demo %d" % n}
+        item = {"url": url, "kind": kind, "title": v.get("title") or "Demo %d" % n,
+                "portrait": bool(v.get("portrait"))}
         if kind == "linkedin":
             item["embed"] = embed
         out.append(item)
@@ -126,21 +127,75 @@ def overlay_uri(count):
 # ----------------------------------------------------------------------
 # HTML
 # ----------------------------------------------------------------------
+def facade(target, label, thumb=None):
+    """srcdoc for a player frame: a poster with a play button that only loads the
+    real player (`target`) when clicked. Without it, Chrome loads every hidden frame
+    with the page. Only style="" attributes: the TUM CSP blocks <style> blocks."""
+    img = ('<img src="%s" alt="" style="position:absolute;top:0;left:0;width:100%%;height:100%%;'
+           'object-fit:cover">' % thumb) if thumb else ""
+    doc = ('<body style="margin:0;background:#111">'
+           '<a href="%s" style="position:fixed;top:0;left:0;right:0;bottom:0;display:flex;'
+           'flex-direction:column;align-items:center;justify-content:center;gap:12px;'
+           'color:#fff;font:700 16px Arial,sans-serif;text-decoration:none">%s'
+           '<span style="position:relative;width:68px;height:68px;border-radius:50%%;'
+           'background:rgba(0,0,0,.55);border:3px solid #fff;display:flex;align-items:center;'
+           'justify-content:center;font-size:28px">&#9654;</span>%s</a></body>'
+           % (target, img, "" if thumb else '<span style="position:relative">%s</span>' % label))
+    return esc(doc)
+
+
+def player(v, name):
+    """The in-page player for one demo, plus a plain link as fallback. The frame has
+    both srcdoc (the poster) and src (the player itself, used if srcdoc is stripped)."""
+    title = "%s &#8211; %s" % (name, esc(v["title"]))
+    if v["kind"] == "tum":         # same-origin MP4: allowed in <video> by the CSP
+        # A portrait (phone) clip at full column width would be taller than the
+        # screen: give it a fixed height instead (the browser letterboxes it).
+        size = 'height="560" class="d-block mx-auto"' if v["portrait"] else 'class="d-block w-100"'
+        play = ('<video src="%s" controls preload="none" playsinline muted %s '
+                'title="%s"></video>' % (esc(v["url"]), size, title))
+        return play + '<p class="mb-0 mt-2"><small>%s</small></p>' % link(v["url"], "Open video")
+    if v["kind"] == "youtube":
+        vid = v["url"].rsplit("=", 1)[1]
+        src = "https://www.youtube-nocookie.com/embed/%s?rel=0" % vid
+        doc = facade(src + "&amp;autoplay=1", "", "https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid)
+        where, ratio = "Open on YouTube", True
+    elif v["kind"] == "file":      # MP4 on *.github.io: only allowed inside a frame
+        src = esc(v["url"])
+        doc = facade(src, "Play video")
+        where, ratio = "Open video", True
+    else:                          # LinkedIn post: LinkedIn's official embed
+        src = esc(v["embed"])
+        doc = facade(src, "Show the LinkedIn post")
+        where, ratio = "Open on LinkedIn", False
+    frame = ('<iframe src="%s" srcdoc="%s" title="%s" allow="autoplay; encrypted-media; '
+             'picture-in-picture; fullscreen" allowfullscreen%s></iframe>'
+             % (src, doc, title, "" if ratio else ' height="600" class="d-block w-100"'))
+    play = '<div class="ratio ratio-16x9">%s</div>' % frame if ratio else frame
+    return play + '<p class="mb-0 mt-2"><small>%s</small></p>' % link(v["url"], where)
+
+
 def card(r):
+    """Photo; with demos, the photo and the demo titles unfold a player under the
+    card (Bootstrap collapse, which the TUM theme always loads; opening one demo
+    closes the robot's other one). Works without any lightbox script."""
     name = esc(r["name"])
     vids = videos_of(r)
-    group = "demos-" + slug(r["name"])
+    key = slug(r["name"])
     photo = ('<img src="%s" alt="%s" width="%d" height="%d" class="d-block">'
              % (frame_photo(r["photo"]), name, FRAME_W, FRAME_H) if r.get("photo") else "")
+
+    def toggle(i, inner, extra=""):
+        pid = "demo-%s-%d" % (key, i)
+        return ('<a href="#%s" data-bs-toggle="collapse" role="button" aria-expanded="false" '
+                'aria-controls="%s"%s>%s</a>' % (pid, pid, extra, inner))
+
     if vids:
         overlay = ('<img src="%s" alt="" width="%d" height="%d" '
                    'class="position-absolute top-0 start-0 w-100">'
                    % (overlay_uri(len(vids)), FRAME_W, FRAME_H))
-        # The photo opens the robot's gallery at the first demo; plain link otherwise.
-        media = link(vids[0]["url"], photo + overlay,
-                     ' data-fancybox-trigger="%s" data-fancybox-index="0" '
-                     'title="Watch the demo video%s" class="d-block position-relative"'
-                     % (group, "s" if len(vids) > 1 else ""))
+        media = toggle(0, photo + overlay,
+                       ' title="Play the demo video" class="d-block position-relative"')
     else:
         media = photo
 
@@ -148,18 +203,12 @@ def card(r):
     if r.get("text"):
         body.append('<p class="mb-1"><small>%s</small></p>' % rich_text(r["text"]))
     if vids:
-        items = "".join(
-            '<li class="list-inline-item"><small>%s</small></li>'
-            % link(v["url"], "&#9654; " + esc(v["title"]),
-                   ' data-fancybox="%s"%s data-caption="%s &#8211; %s"'
-                   % (group, {"file": ' data-type="iframe" data-preload="false"',
-                              "tum": ' data-type="html5video"',
-                              "linkedin": ' data-type="iframe" data-src="%s" data-width="560" '
-                                          'data-height="720"' % v.get("embed", ""),
-                              }.get(v["kind"], ""),
-                      name, esc(v["title"])))
-            for v in vids)
+        items = "".join('<li class="list-inline-item"><small>%s</small></li>'
+                        % toggle(i, "&#9654; " + esc(v["title"])) for i, v in enumerate(vids))
         body.append('<ul class="list-inline mb-0">%s</ul>' % items)
+        panels = "".join('<div class="collapse mt-3" id="demo-%s-%d" data-bs-parent="#demos-%s">%s</div>'
+                         % (key, i, key, player(v, name)) for i, v in enumerate(vids))
+        body.append('<div id="demos-%s">%s</div>' % (key, panels))
     return ('  <div class="col-12 col-md-6">\n    %s\n    %s\n  </div>'
             % (media, "\n    ".join(body)))
 
@@ -190,11 +239,6 @@ def main():
                      'https://*.tum.de https://*.ytimg.com; frame-src https://*.youtube-nocookie.com '
                      'https://*.youtube.com https://*.github.io https://www.linkedin.com; media-src \'self\' https://*.tum.de">', tpl)
         tpl = tpl.replace('<h1 class="mb-4">Team</h1>', '<h1 class="mb-4">Robots</h1>')
-        # The TUM page loads Fancybox 5.0.36 and binds it to [data-fancybox]; do the same.
-        tpl = tpl.replace("</body>",
-            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.36/dist/fancybox/fancybox.css">\n'
-            '<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.36/dist/fancybox/fancybox.umd.js"></script>\n'
-            '<script>Fancybox.bind("[data-fancybox]", {});</script>\n</body>')
         with open(PREVIEW_FILE, "w", encoding="utf-8") as f:
             f.write(tpl.replace("{{CONTENT}}", html.replace('href="/lsy/', 'href="%s/lsy/' % SITE)
                                 .replace('href="/fileadmin/', 'href="%s/fileadmin/' % SITE)))

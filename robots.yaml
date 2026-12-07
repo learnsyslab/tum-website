@@ -5,8 +5,9 @@
 #       videos:
 #         - url: https://www.youtube.com/watch?v=...     (or https://youtu.be/...)
 #           title: Pick-and-place from language
-#     The photo gets a play button; clicking it or a title opens the lightbox,
-#     and its arrows step through this robot's demos.
+#           portrait: true     (only for an upright phone video on TUM)
+#     The photo gets a play button; clicking it or a title unfolds the player
+#     under the card, on the same page.
 robots:
   - name: Bitcraze Crazyflie 2.0 & 2.1
     photo: robot_photos/bitcraze-crazyflie-2-0-2-1.jpg
@@ -44,8 +45,9 @@ robots:
     videos:
       - url: https://www.youtube.com/watch?v=GpclV9MiNTA
         title: SICNav-Diffusion
-      - url: https://www.linkedin.com/posts/sepehr-samavi_icra-autonomously-sicnav-ugcPost-7468307007511633920-oWpW
+      - url: /fileadmin/w00cgn/lsy/videos/jackal_demo_icra.mp4
         title: Live at ICRA 2026
+        portrait: true
   - name: "Guest robot: TRLC-DK1 from The Robot Learning Company"
     photo: robot_photos/guest-robot-trlc-dk1-from-the-robot-lear.jpg
   - name: Hello Robot Stretch RE3
@@ -58,7 +60,7 @@ robots:
     videos:
       - url: https://www.youtube.com/watch?v=r6F8BzTJqfg
         title: Hanging-tray object transportation
-      - url: https://www.linkedin.com/posts/learnsyslab_robotics-perception-safety-activity-7526524197095796736-1gsN
+      - url: /fileadmin/w00cgn/lsy/videos/ur10_demo_active_perception.mp4
         title: Active perception for safe navigation
   - name: 3x Franka Emika FR3
     photo: robot_photos/3x-franka-emika-fr3.jpg
