@@ -9,9 +9,9 @@ Serve the preview over http, not file://:
 
 Photos are shown whole (never cropped) in a 4:3 frame; the space around them is
 filled with a blurred copy of the same photo, so every card has the same size.
-A robot with a `loop:` gets a silent clip playing over its photo. The clip comes
-from the TUM server itself (/fileadmin/...), which the TUM CSP allows in <video>.
-The photo stays underneath: it shows until the clip starts, and if it never does.
+A robot with a `loop:` gets a short clip playing over its photo, as an animated
+WebP image on the TUM server (/fileadmin/...): the TUM CMS deletes <video> tags from
+CurlContent, but keeps <img>. The photo stays underneath and shows until it loads.
 """
 import argparse
 import base64
@@ -30,7 +30,7 @@ PREVIEW_FILE = "preview_robots.html"
 
 FRAME_W, FRAME_H = 800, 600       # 4:3 card image
 WEBP_QUALITY = 78
-TUM_VIDEO = re.compile(r"^/fileadmin/.+\.(mp4|webm)$", re.I)
+TUM_LOOP = re.compile(r"^/fileadmin/.+\.webp$", re.I)
 CARD_BG = "#f0f5fa"               # background of the theme's .c-card--box
 TUM_BLUE = "#3070b3"
 CORNER = 18                       # rounded-corner radius, in frame pixels
@@ -124,11 +124,11 @@ def card(r):
     media = ('<img src="%s" alt="%s" width="%d" height="%d" class="d-block w-100">'
              % (frame_photo(r["photo"]), name, FRAME_W, FRAME_H) if r.get("photo") else "")
     if r.get("loop"):
-        if not TUM_VIDEO.match(r["loop"]):
-            raise SystemExit("ERROR: loop must be a /fileadmin/... .mp4 on the TUM site: %s" % r["loop"])
-        media = ('<div class="position-relative">%s<video src="%s" autoplay muted loop playsinline '
-                 'disablepictureinpicture aria-hidden="true" class="position-absolute top-0 start-0 w-100">'
-                 '</video></div>' % (media, esc(r["loop"])))
+        if not TUM_LOOP.match(r["loop"]):
+            raise SystemExit("ERROR: loop must be a /fileadmin/... .webp on the TUM site: %s" % r["loop"])
+        media = ('<div class="position-relative">%s<img src="%s" alt="" width="%d" height="%d" '
+                 'loading="lazy" class="position-absolute top-0 start-0 w-100"></div>'
+                 % (media, esc(r["loop"]), FRAME_W, FRAME_H))
     overlay = ('<img src="%s" alt="" width="%d" height="%d" class="position-absolute top-0 start-0 w-100">'
                % (frame_overlay(r.get("tag")), FRAME_W, FRAME_H))
     if not media.startswith('<div class="position-relative">'):
@@ -165,10 +165,10 @@ def main():
     if args.preview:
         with open(PREVIEW_TEMPLATE, encoding="utf-8") as f:
             tpl = f.read()
-        # Mirror the TUM policy for images and media.
+        # Mirror the TUM policy for images.
         tpl = re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">',
                      '<meta http-equiv="Content-Security-Policy" content="img-src data: '
-                     'https://*.tum.de; media-src \'self\' https://*.tum.de">', tpl)
+                     '\'self\' https://*.tum.de">', tpl)
         tpl = tpl.replace('<h1 class="mb-4">Team</h1>', '<h1 class="mb-4">Robots</h1>')
         with open(PREVIEW_FILE, "w", encoding="utf-8") as f:
             # Loops not uploaded yet play from the local robot_loops/ folder.

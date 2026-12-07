@@ -69,11 +69,11 @@ over the photo:
     loop: /fileadmin/w00cgn/lsy/videos/loop_clearpath-jackal.mp4
     text: Safe crowd navigation with [SICNav-Diffusion](https://...).
 ```
-Loops must be uploaded to TUM fileadmin (`fileadmin/w00cgn/lsy/videos/`): the TUM site
-only plays videos from its own server. Keep a copy in `robot_loops/`. To make one, cut
-4-8 s of the best moment, crop to 4:3 and drop the sound, e.g.:
-`ffmpeg -ss 12 -t 6 -i in.mp4 -vf "crop=ih*4/3:ih,scale=640:480,fps=24,drawbox=y=474:w=640:h=6:color=0xf0f5fa:t=fill" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -an -movflags +faststart robot_loops/loop_<robot>.mp4`
-(`-ss` start, `-t` length; add `setpts=PTS/2` to the filter for 2x speed; the drawbox
-paints the bottom rows in the card colour, which hides a seam under the clip). Until the
-file is uploaded, the card simply shows the photo. Preview: `python build_robots.py --preview`,
+Loops are animated WebP images (the TUM CMS deletes `<video>` tags, but keeps
+images), uploaded to TUM fileadmin (`fileadmin/w00cgn/lsy/videos/`); keep a copy in
+`robot_loops/`. To make one, cut a few seconds of the best moment, crop to 4:3:
+`ffmpeg -ss 12 -t 6 -i in.mp4 -vf "crop=ih*4/3:ih,scale=480:360:flags=lanczos,fps=12,drawbox=y=355:w=480:h=5:color=0xf0f5fa:t=fill" -c:v libwebp_anim -q:v 55 -loop 0 -an robot_loops/loop_<robot>.webp`
+(`-ss` start, `-t` length; add `setpts=PTS/2,` before `scale` for 2x speed; the drawbox
+paints the bottom rows in the card colour, which hides a seam; raise `-q:v` for dark
+clips). Until the file is uploaded, the card simply shows the photo. Preview: `python build_robots.py --preview`,
 then `python -m http.server 8000` and open http://localhost:8000/preview_robots.html.
