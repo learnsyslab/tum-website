@@ -44,7 +44,7 @@ Settings at the top of `build_team.py`: `LINK_STYLE` (`icons` or `text`), `EMAIL
 
 `news.html` is the "News" box in the right sidebar (TYPO3 page fp-lsy → Kontakt-rechts,
 CurlContent element pointing to
-`https://raw.githubusercontent.com/learnsyslab/tum-website-members/refs/heads/main/news.html`).
+`https://raw.githubusercontent.com/learnsyslab/tum-website/refs/heads/main/news.html`).
 Add an item at the top of `news.yaml` and open a pull request:
 
 ```yaml
@@ -58,7 +58,7 @@ To link only one word, write it as `[word](https://...)` inside `text`. The newe
 ## Robots page
 
 `robots.html` is the Robots page (Our Lab → Robots, CurlContent element pointing to
-`https://raw.githubusercontent.com/learnsyslab/tum-website-members/refs/heads/main/robots.html`).
+`https://raw.githubusercontent.com/learnsyslab/tum-website/refs/heads/main/robots.html`).
 Each robot in `robots.yaml` has a name, a photo in `robot_photos/` (shown whole, never
 cropped), an optional `text:` and an optional `loop:`, a short silent clip that plays
 over the photo:
