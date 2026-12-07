@@ -46,8 +46,6 @@ robots:
         title: SICNav-Diffusion
       - url: https://www.linkedin.com/posts/sepehr-samavi_icra-autonomously-sicnav-ugcPost-7468307007511633920-oWpW
         title: Live at ICRA 2026 (LinkedIn)
-  - name: Self-build drone for outdoor exploration and inspection
-    photo: robot_photos/self-build-drone-for-outdoor-exploration.jpg
   - name: "Guest robot: TRLC-DK1 from The Robot Learning Company"
     photo: robot_photos/guest-robot-trlc-dk1-from-the-robot-lear.jpg
     text: Used in our [multi-view latent action pretraining](https://learnsyslab.github.io/multiview_latent_action_pretraining/) work.
@@ -81,8 +79,6 @@ robots:
         title: ArtReveal
       - url: https://learnsyslab.github.io/crisp_controllers/media/dynaarm_video.mp4
         title: CRISP controller
-  - name: Bambu Lab H2D 3D Printer
-    photo: robot_photos/bambu-lab-h2d-3d-printer.jpg
   - name: "Humanoid Unitree \"Jim1\" G1: our newest member"
     photo: robot_photos/humanoid-unitree-jim1-g1-our-newest-memb.jpg
     videos:
@@ -90,3 +86,7 @@ robots:
         title: Box pick-and-place
       - url: /fileadmin/w00cgn/lsy/videos/g1_demo_2.mp4
         title: Pushing a cart
+  - name: Self-build drone for outdoor exploration and inspection
+    photo: robot_photos/self-build-drone-for-outdoor-exploration.jpg
+  - name: Bambu Lab H2D 3D Printer
+    photo: robot_photos/bambu-lab-h2d-3d-printer.jpg
