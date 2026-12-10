@@ -92,7 +92,7 @@ process the picture and stop the animation.
 
 `home/highlights.html` is the "Highlights" section on the Home page (CurlContent element
 under the banner, URL `https://raw.githubusercontent.com/learnsyslab/tum-website/refs/heads/main/home/highlights.html`):
-big news such as press releases and awards, the newest 2 shown. Add an item at the top of
+big news such as press releases and awards, the newest 3 shown. Add an item at the top of
 `home/highlights.yaml` with its photo in `home/highlight_photos/` and open a pull request:
 
 ```yaml

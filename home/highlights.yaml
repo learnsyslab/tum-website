@@ -1,5 +1,5 @@
 # Home page "Highlights": big news (press releases, awards, media). Newest first;
-# the first 2 are shown. Each item:
+# the first 3 are shown. Each item:
 #   date:   YYYY-MM-DD
 #   kicker: small label above the title (e.g. In the press, Award)
 #   title:  headline
@@ -8,6 +8,16 @@
 #   links:  list of {text, url}, shown as buttons (first one filled); the first is
 #           also the photo's link
 highlights:
+  - date: 2026-12-10
+    kicker: Award
+    title: Angela Schoellig receives the 2027 Leibniz Prize
+    text: >-
+      Germany's most important research award honours Angela's work on robots that operate
+      safely and reliably, even in new situations.
+    photo: home/highlight_photos/leibniz-prize.jpg
+    links:
+      - text: TUM press release
+        url: https://www.tum.de/en/news-and-events/all-news/press-releases/details/angela-schoellig-and-marcus-conrad-receive-the-leibniz-prize
   - date: 2026-11-23
     kicker: In the press
     title: "“Self-reflective” robot recognizes its limitations"

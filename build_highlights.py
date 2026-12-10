@@ -20,7 +20,7 @@ INPUT_FILE = "home/highlights.yaml"
 OUTPUT_FILE = "home/highlights.html"
 PREVIEW_TEMPLATE = "preview_template.html"
 PREVIEW_FILE = "preview_highlights.html"
-SHOWN = 2
+SHOWN = 3
 FRAME_W, FRAME_H = 960, 540       # 16:9
 
 
