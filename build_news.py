@@ -97,8 +97,14 @@ def authors_html(authors, lab):
     return out + (", et al." if len(shown) < len(authors) else "")
 
 
-def paper_image(path):
-    img = ImageOps.fit(Image.open(path).convert("RGB"), (PAPER_W, PAPER_H), Image.LANCZOS)
+def paper_image(path, contain=False):
+    src = Image.open(path).convert("RGB")
+    if contain:   # diagrams and plots: shown whole on white, not cropped
+        img = Image.new("RGB", (PAPER_W, PAPER_H), "white")
+        fg = ImageOps.contain(src, (PAPER_W - 40, PAPER_H - 30), Image.LANCZOS)
+        img.paste(fg, ((PAPER_W - fg.width) // 2, (PAPER_H - fg.height) // 2))
+    else:
+        img = ImageOps.fit(src, (PAPER_W, PAPER_H), Image.LANCZOS)
     mask = Image.new("L", img.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, PAPER_W - 1, PAPER_H - 1), radius=CORNER, fill=255)
     img = Image.composite(img, Image.new("RGB", img.size, CARD_BG), mask)
@@ -112,7 +118,7 @@ def paper_card(p, lab):
     img = ""
     if p.get("image"):
         img = ('<img src="%s" alt="%s" width="%d" height="%d" class="d-block w-100 mb-3">'
-               % (paper_image(p["image"]), esc(p["title"]), PAPER_W, PAPER_H))
+               % (paper_image(p["image"], p.get("fit") == "contain"), esc(p["title"]), PAPER_W, PAPER_H))
         if links:
             img = link(links[0]["url"], img)
     body = ['<p class="mb-1"><small><strong>%s</strong></small></p>' % esc(p["note"].upper())] if p.get("note") else []
@@ -172,6 +178,8 @@ h1{font-size:2rem;line-height:1.2;margin:0 0 1.75rem}
 .card{background:var(--card);border-radius:12px;padding:1.25rem;display:flex;flex-direction:column}
 .card img{display:block;width:100%;aspect-ratio:12/5;object-fit:cover;border-radius:8px;margin-bottom:1rem}
 .note{display:inline-block;align-self:flex-start;background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:.2rem .7rem;margin:0 0 .6rem}
+.tall .card img{aspect-ratio:4/3}
+.card img.whole{object-fit:contain;background:#fff;padding:.6rem}
 .card h2{font-size:1.2rem;line-height:1.3;margin:0 0 .5rem}
 .authors{font-size:.88rem;margin:0 0 1rem}
 .desc{margin:0 0 1rem}
@@ -196,7 +204,8 @@ def standalone_page(it, lab):
         links = p.get("links") or []
         img = ""
         if p.get("image"):
-            img = '<img src="../%s" alt="" loading="lazy">' % esc(p["image"])
+            img = '<img src="../%s" alt="" loading="lazy"%s>' % (
+                esc(p["image"]), ' class="whole"' if p.get("fit") == "contain" else "")
             if links:
                 img = '<a href="%s">%s</a>' % (esc(links[0]["url"]), img)
         parts = [img]
@@ -228,7 +237,7 @@ def standalone_page(it, lab):
 <main class="wrap">
  <p class="kicker">%(date)s</p>
  <h1>%(title)s</h1>
- <div class="grid">
+ <div class="grid%(tall)s">
   %(cards)s
  </div>
 </main>
@@ -237,7 +246,8 @@ def standalone_page(it, lab):
 </body>
 </html>
 """ % {"plain": esc(plain), "css": STANDALONE_CSS, "home": LAB_HOME, "date": esc(fmt_date(it["date"])),
-       "title": title, "cards": "\n  ".join(cards)}
+       "title": title, "cards": "\n  ".join(cards),
+       "tall": " tall" if it.get("images") == "tall" else ""}
 
 
 def main():

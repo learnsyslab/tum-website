@@ -16,6 +16,7 @@
 #       - title: ...
 #         authors: [First Author, Second Author]   # lab members come out in bold
 #         image: news_images/<file>.jpg            # shown 12:5, cropped to fill
+#         fit: contain                             # optional: show a diagram/plot whole
 #         links:                                   # buttons; the first is filled
 #           - {text: Paper, url: "https://arxiv.org/abs/..."}
 #           - {text: Project page, url: "https://..."}
@@ -62,4 +63,71 @@ items:
   - date: 2026-07-15
     text: "Best Paper Award at the RSS 2026 Diffusion for Robot Learning workshop for our paper [Uncertainty Quantification for Flow-Based Vision-Language-Action Models](https://tum-lsy.github.io/uq_vla/)!"
   - date: 2026-06-01
-    text: We presented [10 papers](https://www.linkedin.com/posts/learnsyslab_icra2026-robotics-ai-activity-7467122808330887168-xs4D) at ICRA 2026 in Vienna!
+    id: icra-2026
+    images: tall                   # 4:3 paper images on the standalone page (default 12:5)
+    text: "We presented [ten papers](#icra-2026) at ICRA 2026 in Vienna!"
+    papers:
+      - title: "From Demonstrations to Safe Deployment: Path-Consistent Safety Filtering for Diffusion Policies"
+        image: news_images/icra26-pcsf.jpg
+        authors: [Ralf Römer, Julian Balletshofer, Jakob Thumm, Marco Pavone, Angela P. Schoellig, Matthias Althoff]
+        links:
+          - {text: Paper, url: "https://doi.org/10.1109/icra57385.2026.11695773"}
+          - {text: Project page, url: "https://tum-lsy.github.io/pacs/"}
+      - title: "Safe and Stable Neural Network Dynamical Systems for Robot Motion Planning"
+        image: news_images/icra26-s2nnds.jpg
+        authors: [Allen Emmanuel Binny, Mahathi Anand, Hugo T. M. Kussaba, Lingyun Chen, Shreenabh Agrawal, Fares J. Abu-Dakka, Abdalla Swikir]
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2511.20593"}
+          - {text: Code, url: "https://github.com/allemmbinn/S2NNDS"}
+      - title: "Learning from Demonstrations over Riemannian Manifolds using Neural ODEs"
+        note: Late-breaking result
+        image: news_images/icra26-riem.jpg
+        fit: contain
+        authors: [Diana Cuervo Espinosa, Mahathi Anand, Angela P. Schoellig]
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2606.05422"}
+      - title: "Decentralized and Fully Onboard: Range-Aided Cooperative Localization and Navigation on Micro Aerial Vehicles"
+        image: news_images/icra26-range.jpg
+        authors: [Abhishek Goudar, Angela P. Schoellig]
+        links:
+          - {text: Paper, url: "https://doi.org/10.1109/LRA.2025.3630870"}
+      - title: "Robust Nonprehensile Object Transportation with Uncertain Inertial Parameters"
+        image: news_images/icra26-tray.jpg
+        authors: [Adam Heins, Angela P. Schoellig]
+        links:
+          - {text: Paper, url: "https://doi.org/10.1109/LRA.2025.3551067"}
+          - {text: Video, url: "https://www.youtube.com/watch?v=1l1Ki-oXchU"}
+          - {text: Code, url: "https://github.com/utiasDSL/upright"}
+      - title: "SICNav-Diffusion: Safe and Interactive Crowd Navigation with Diffusion Trajectory Predictions"
+        image: news_images/icra26-sicnav.jpg
+        fit: contain
+        authors: [Sepehr Samavi, Anthony Lem, Fumiaki Sato, Sirui Chen, Qiao Gu, Keijiro Yano, Angela P. Schoellig, Florian Shkurti]
+        links:
+          - {text: Paper, url: "https://doi.org/10.1109/LRA.2025.3585713"}
+          - {text: Project page, url: "https://sepehr.fyi/projects/sicnav_diffusion/"}
+      - title: "SM2ITH: Safe Mobile Manipulation with Interactive Human Prediction via Task-Hierarchical Bilevel Model Predictive Control"
+        image: news_images/icra26-sm2ith.jpg
+        authors: [Francesco D'Orazio, Sepehr Samavi, Xintong Du, Siqi Zhou, Giuseppe Oriolo, Angela P. Schoellig]
+        links:
+          - {text: Paper, url: "https://doi.org/10.1109/icra57385.2026.11696584"}
+          - {text: Code, url: "https://github.com/learnsyslab/sm2ith"}
+      - title: "Sensor Query Schedule and Sensor Noise Covariances for Accuracy-Constrained Trajectory Estimation"
+        image: news_images/icra26-sensor.jpg
+        authors: [Abhishek Goudar, Angela P. Schoellig]
+        links:
+          - {text: Paper, url: "https://doi.org/10.1109/LRA.2025.3570948"}
+          - {text: Code, url: "https://github.com/abhigoudar/spi_acte"}
+      - title: "SwarmGPT: Combining Large Language Models With Safe Motion Planning for Drone Swarm Choreography"
+        image: news_images/icra26-swarmgpt.jpg
+        authors: [Martin Schuck, Dinushka Orrin Dahanaggamaarachchi, Ben Sprenger, Vedant Vyas, Siqi Zhou, Angela P. Schoellig]
+        links:
+          - {text: Paper, url: "https://doi.org/10.1109/LRA.2025.3619745"}
+          - {text: Project page, url: "https://utiasdsl.github.io/swarm_GPT/"}
+      - title: "SVN-ICP: Uncertainty Estimation of ICP-based LiDAR Odometry using Stein Variational Newton"
+        image: news_images/icra26-svnicp.jpg
+        fit: contain
+        authors: [Shiping Ma, Haoming Zhang, Marc Toussaint]
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2509.08069"}
+          - {text: Code, url: "https://github.com/LIS-TU-Berlin/SVN-ICP"}
+          - {text: Video, url: "https://www.youtube.com/watch?v=c4QsMd1weik"}
