@@ -27,7 +27,8 @@ PREVIEW_TEMPLATE = "preview_template.html"
 PREVIEW_FILE = "preview_news.html"
 PAGE_FILE = "news_page.html"
 PAGE_PREVIEW_FILE = "preview_news_page.html"
-NEWS_PAGE = "/lsy/lab/news/"         # TYPO3 address of the News page
+NEWS_PAGE = None                     # TYPO3 address of the News page, e.g. "/lsy/lab/news/";
+                                     # None until the page exists: #id links show as plain text
 PAPER_W, PAPER_H = 960, 400          # paper preview image, 12:5
 MAX_AUTHORS = 8                      # longer author lists: first 3, lab members, et al.
 MAX_ITEMS = 5
@@ -42,7 +43,7 @@ def rich_text(text, on_page=False):
         out.append(esc(text[pos:m.start()]))
         url = m.group(2)
         if url.startswith("#"):
-            out.append(esc(m.group(1)) if on_page else link(NEWS_PAGE + url, esc(m.group(1))))
+            out.append(esc(m.group(1)) if on_page or not NEWS_PAGE else link(NEWS_PAGE + url, esc(m.group(1))))
         else:
             out.append(link(url, esc(m.group(1))))
         pos = m.end()
