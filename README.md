@@ -61,6 +61,11 @@ with every item. For a paper announcement, give the item an `id:` and `papers:` 
 authors, image in `news_images/`, links; see the top of `news.yaml`) and link to it from the
 text with `[Two papers](#<id>)`. Preview: `preview_news_page.html`.
 
+Until that TYPO3 page exists (`NEWS_PAGE = None` in `build_news.py`), `#<id>` links go to a
+standalone page instead: `news/<id>.html`, served by GitHub Pages at
+`https://learnsyslab.github.io/tum-website/news/<id>.html` (TUM colours and font, real CSS;
+images from `news_images/`).
+
 ## Robots page
 
 `robots.html` is the Robots page (Our Lab → Robots, CurlContent element pointing to

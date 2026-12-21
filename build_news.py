@@ -28,7 +28,10 @@ PREVIEW_FILE = "preview_news.html"
 PAGE_FILE = "news_page.html"
 PAGE_PREVIEW_FILE = "preview_news_page.html"
 NEWS_PAGE = None                     # TYPO3 address of the News page, e.g. "/lsy/lab/news/";
-                                     # None until the page exists: #id links show as plain text
+                                     # None: #id links go to the standalone page below instead
+STANDALONE_DIR = "news"              # news/<id>.html, one page per item with papers, served by
+STANDALONE_URL = "https://learnsyslab.github.io/tum-website/news/"   # GitHub Pages
+LAB_HOME = "https://www.ce.cit.tum.de/lsy/home/"
 PAPER_W, PAPER_H = 960, 400          # paper preview image, 12:5
 MAX_AUTHORS = 8                      # longer author lists: first 3, lab members, et al.
 MAX_ITEMS = 5
@@ -43,7 +46,8 @@ def rich_text(text, on_page=False):
         out.append(esc(text[pos:m.start()]))
         url = m.group(2)
         if url.startswith("#"):
-            out.append(esc(m.group(1)) if on_page or not NEWS_PAGE else link(NEWS_PAGE + url, esc(m.group(1))))
+            target = NEWS_PAGE + url if NEWS_PAGE else STANDALONE_URL + url[1:] + ".html"
+            out.append(esc(m.group(1)) if on_page else link(target, esc(m.group(1))))
         else:
             out.append(link(url, esc(m.group(1))))
         pos = m.end()
@@ -147,6 +151,90 @@ def build_page(data):
     return '<div class="lsy-news-page">\n%s\n</div>\n' % "\n".join(out)
 
 
+STANDALONE_CSS = """
+:root{--ink:#072140;--blue:#3070b3;--card:#f0f5fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.5;background:#fff}
+a{color:var(--blue)}
+header{background:var(--ink);color:#fff}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem 1.25rem}
+header a{color:#fff;text-decoration:none}
+.lab{font-weight:700;font-size:1.05rem;line-height:1.25}
+.lab small{display:block;font-weight:400;font-size:.8rem;opacity:.8}
+.back{font-size:.9rem;white-space:nowrap;opacity:.9}
+.back:hover{opacity:1;text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto}
+main{padding:2.5rem 1.25rem 3rem}
+.kicker{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 .35rem}
+h1{font-size:2rem;line-height:1.2;margin:0 0 1.75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem}
+.card{background:var(--card);border-radius:12px;padding:1.25rem;display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:12/5;object-fit:cover;border-radius:8px;margin-bottom:1rem}
+.card h2{font-size:1.2rem;line-height:1.3;margin:0 0 .5rem}
+.authors{font-size:.88rem;margin:0 0 1rem}
+.desc{margin:0 0 1rem}
+.buttons{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5rem}
+.btn{display:inline-block;padding:.45rem 1rem;border:1px solid var(--blue);border-radius:6px;text-decoration:none;font-weight:500;color:var(--blue);transition:background .15s,color .15s}
+.btn:hover{background:var(--blue);color:#fff}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#295f98}
+footer{border-top:1px solid #e6e6e6;padding:1.25rem 0;font-size:.9rem}
+footer .wrap{padding:0 1.25rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem}
+footer nav a{margin-left:1rem}footer nav a:first-child{margin-left:0}
+@media(max-width:600px){h1{font-size:1.5rem}.back{display:none}}
+"""
+
+
+def standalone_page(it, lab):
+    """A self-contained page for one news item with papers (real CSS: not filtered by the CMS)."""
+    title = rich_text(it["text"], on_page=True)
+    plain = re.sub(r"<[^>]+>", "", title)
+    cards = []
+    for p in it["papers"]:
+        links = p.get("links") or []
+        img = ""
+        if p.get("image"):
+            img = '<img src="../%s" alt="" loading="lazy">' % esc(p["image"])
+            if links:
+                img = '<a href="%s">%s</a>' % (esc(links[0]["url"]), img)
+        parts = [img, "<h2>%s</h2>" % esc(p["title"])]
+        if p.get("authors"):
+            parts.append('<p class="authors">%s</p>' % authors_html(p["authors"], lab))
+        if p.get("text"):
+            parts.append('<p class="desc">%s</p>' % rich_text(p["text"]))
+        if links:
+            parts.append('<div class="buttons">%s</div>' % "".join(
+                '<a class="btn%s" href="%s">%s &#8594;</a>' % (" primary" if i == 0 else "", esc(l["url"]), esc(l["text"]))
+                for i, l in enumerate(links)))
+        cards.append('<article class="card">%s</article>' % "".join(parts))
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%(plain)s | Learning Systems and Robotics Lab, TUM</title>
+<style>%(css)s</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="lab" href="%(home)s">Learning Systems and Robotics Lab<small>Technical University of Munich</small></a>
+ <a class="back" href="%(home)s">&#8592; Back to the lab website</a>
+</div></header>
+<main class="wrap">
+ <p class="kicker">%(date)s</p>
+ <h1>%(title)s</h1>
+ <div class="grid">
+  %(cards)s
+ </div>
+</main>
+<footer><div class="wrap"><span><a href="%(home)s">Learning Systems and Robotics Lab</a> &#183; Prof. Angela Schoellig &#183; Technical University of Munich</span>
+ <nav><a href="https://www.ce.cit.tum.de/lsy/impressum/">Impressum</a><a href="https://www.ce.cit.tum.de/lsy/datenschutz/">Datenschutz</a></nav></div></footer>
+</body>
+</html>
+""" % {"plain": esc(plain), "css": STANDALONE_CSS, "home": LAB_HOME, "date": esc(fmt_date(it["date"])),
+       "title": title, "cards": "\n  ".join(cards)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", action="store_true")
@@ -161,6 +249,15 @@ def main():
     with open(PAGE_FILE, "w", encoding="ascii", errors="xmlcharrefreplace") as f:
         f.write(page)
     print("Wrote %s: %d KB." % (PAGE_FILE, len(page) // 1024))
+    import os
+    lab = lab_names()
+    for it in data.get("items") or []:
+        if it.get("papers"):
+            os.makedirs(STANDALONE_DIR, exist_ok=True)
+            path = os.path.join(STANDALONE_DIR, "%s.html" % item_id(it))
+            with open(path, "w", encoding="ascii", errors="xmlcharrefreplace") as f:
+                f.write(standalone_page(it, lab))
+            print("Wrote %s." % path)
     if args.preview:
         with open(PREVIEW_TEMPLATE, encoding="utf-8") as f:
             tpl = f.read()
