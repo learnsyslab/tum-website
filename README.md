@@ -55,6 +55,12 @@ items:
 ```
 To link only one word, write it as `[word](https://...)` inside `text`. The newest 5 are shown. Preview: `python build_news.py --preview` → `preview_news.html`.
 
+The same build writes `news_page.html`, the **News page** (Our Lab → News, `/lsy/lab/news/`,
+CurlContent URL `https://raw.githubusercontent.com/learnsyslab/tum-website/refs/heads/main/news_page.html`)
+with every item. For a paper announcement, give the item an `id:` and `papers:` (title,
+authors, image in `news_images/`, links; see the top of `news.yaml`) and link to it from the
+text with `[Two papers](#<id>)`. Preview: `preview_news_page.html`.
+
 ## Robots page
 
 `robots.html` is the Robots page (Our Lab → Robots, CurlContent element pointing to
