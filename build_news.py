@@ -75,13 +75,17 @@ def build(data):
     return '<ul class="list-unstyled mb-0">\n%s\n</ul>\n' % "\n".join(rows)
 
 
-def lab_names():
+def lab_names(extra=()):
+    """Names shown in bold: current members and alumni (members.yaml), plus `lab_authors`
+    from news.yaml (e.g. the Toronto Dynamic Systems Lab students). Compared ignoring case."""
     with open("members.yaml", encoding="utf-8") as f:
         m = yaml.safe_load(f)
     names = {m["professor"]["name"]}
-    for g in m.get("groups", []):
-        names.update(x["name"] for x in g.get("members", []))
-    return names
+    for g in m.get("groups", []) + m.get("alumni", []):
+        people = g.get("members", []) + g.get("entries", [])      # alumni groups use entries:
+        names.update(x["name"] for x in people if isinstance(x, dict) and x.get("name"))
+    names.update(extra)
+    return {n.lower() for n in names}
 
 
 def authors_html(authors, lab):
@@ -89,7 +93,7 @@ def authors_html(authors, lab):
     if isinstance(authors, str):
         authors = [a.strip() for a in authors.split(",")]
     def is_lab(a):
-        return any(a.replace(" P.", "") == n or a == n for n in lab)
+        return a.lower() in lab or a.replace(" P.", "").lower() in lab
     shown = authors
     if len(authors) > MAX_AUTHORS:
         shown = authors[:3] + [a for a in authors[3:] if is_lab(a)]
@@ -142,7 +146,7 @@ def item_id(it):
 
 
 def build_page(data):
-    lab = lab_names()
+    lab = lab_names(data.get("lab_authors") or [])
     items = sorted(data.get("items") or [], key=lambda i: str(i["date"]), reverse=True)
     out = []
     for it in items:
@@ -265,7 +269,7 @@ def main():
         f.write(page)
     print("Wrote %s: %d KB." % (PAGE_FILE, len(page) // 1024))
     import os
-    lab = lab_names()
+    lab = lab_names(data.get("lab_authors") or [])
     for it in data.get("items") or []:
         if it.get("papers"):
             os.makedirs(STANDALONE_DIR, exist_ok=True)

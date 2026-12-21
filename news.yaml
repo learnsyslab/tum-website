@@ -20,6 +20,9 @@
 #         links:                                   # buttons; the first is filled
 #           - {text: Paper, url: "https://arxiv.org/abs/..."}
 #           - {text: Project page, url: "https://..."}
+# Authors shown in bold on the paper cards: everyone in members.yaml (members and alumni)
+# plus these (Toronto Dynamic Systems Lab students, https://www.dynsyslab.org/team/).
+lab_authors: [Alan Li, Lukas Brunke, Adam Hall, Sepehr Samavi, Abhishek Goudar, Jingxing Qian, Xintong Du, Federico Pizarro Bejarano]
 items:
   - date: 2026-12-17
     id: iclr-2027
