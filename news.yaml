@@ -37,7 +37,28 @@ items:
           - {text: Paper, url: "https://arxiv.org/abs/2611.06905"}
           - {text: Project page, url: "https://lasgroup.github.io/generalist-improvement/"}
   - date: 2026-11-01
-    text: Three papers accepted at CoRL 2026 in Austin, with our [SMPC2RL](https://pages.rai-inst.com/smpc2rl/) selected as a spotlight!
+    id: corl-2026
+    text: "[Three papers](#corl-2026) accepted at CoRL 2026 in Austin, with our [SMPC2RL](https://pages.rai-inst.com/smpc2rl/) selected as a spotlight!"
+    papers:
+      - title: Learning Loco-Manipulation From SMPC Demonstrations With Sparse Offline-to-Online RL
+        note: Spotlight
+        authors: [Martin Schuck, Maks Sorokin, Simone Manni, Duy Ta, Angela P. Schoellig, Marco Hutter, Simon Le Cleac'h, Jan Brüdigam]
+        image: news_images/corl26-smpc2rl.jpg
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2608.12063"}
+          - {text: Project page, url: "https://pages.rai-inst.com/smpc2rl/"}
+      - title: "EgoHTR: Egocentric 4D Demonstrations of Human Terrain Traversal"
+        authors: [Alex Brandes, Haig Conti Georges Sajelian, Manthan Patel, Dominik Hollidt, Chenhao Li, Matthias Heyrman, Oliver Hausdörfer, Manuel Kaufmann, Xi Wang, Jonas Frey, Angela P. Schoellig, Christian Holz, Marc Pollefeys, Marco Hutter]
+        image: news_images/corl26-egohtr.jpg
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2607.13472"}
+          - {text: Project page, url: "https://egohtr.github.io/"}
+      - title: "LoComposition: Terrain-Adaptive Energy-Efficient Quadruped Locomotion without Gait Priors"
+        authors: [Loukas Kordos, Leonard T. Franz, Simon Rappenecker, Oliver Hausdörfer, Angela P. Schoellig, Pavel Kolev, Georg Martius]
+        image: news_images/corl26-locomposition.jpg
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2606.15896"}
+          - {text: Project page, url: "https://sites.google.com/view/locomposition"}
   - date: 2026-07-15
     text: "Best Paper Award at the RSS 2026 Diffusion for Robot Learning workshop for our paper [Uncertainty Quantification for Flow-Based Vision-Language-Action Models](https://tum-lsy.github.io/uq_vla/)!"
   - date: 2026-06-01

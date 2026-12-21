@@ -115,7 +115,8 @@ def paper_card(p, lab):
                % (paper_image(p["image"]), esc(p["title"]), PAPER_W, PAPER_H))
         if links:
             img = link(links[0]["url"], img)
-    body = ['<h3 class="h5 mt-0 mb-2">%s</h3>' % esc(p["title"])]
+    body = ['<p class="mb-1"><small><strong>%s</strong></small></p>' % esc(p["note"].upper())] if p.get("note") else []
+    body.append('<h3 class="h5 mt-0 mb-2">%s</h3>' % esc(p["title"]))
     if p.get("authors"):
         body.append('<p class="mb-2"><small>%s</small></p>' % authors_html(p["authors"], lab))
     if p.get("text"):
@@ -167,9 +168,10 @@ header a{color:#fff;text-decoration:none}
 main{padding:2.5rem 1.25rem 3rem}
 .kicker{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 .35rem}
 h1{font-size:2rem;line-height:1.2;margin:0 0 1.75rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
 .card{background:var(--card);border-radius:12px;padding:1.25rem;display:flex;flex-direction:column}
 .card img{display:block;width:100%;aspect-ratio:12/5;object-fit:cover;border-radius:8px;margin-bottom:1rem}
+.note{display:inline-block;align-self:flex-start;background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:.2rem .7rem;margin:0 0 .6rem}
 .card h2{font-size:1.2rem;line-height:1.3;margin:0 0 .5rem}
 .authors{font-size:.88rem;margin:0 0 1rem}
 .desc{margin:0 0 1rem}
@@ -197,7 +199,10 @@ def standalone_page(it, lab):
             img = '<img src="../%s" alt="" loading="lazy">' % esc(p["image"])
             if links:
                 img = '<a href="%s">%s</a>' % (esc(links[0]["url"]), img)
-        parts = [img, "<h2>%s</h2>" % esc(p["title"])]
+        parts = [img]
+        if p.get("note"):
+            parts.append('<p class="note">%s</p>' % esc(p["note"]))
+        parts.append("<h2>%s</h2>" % esc(p["title"]))
         if p.get("authors"):
             parts.append('<p class="authors">%s</p>' % authors_html(p["authors"], lab))
         if p.get("text"):
