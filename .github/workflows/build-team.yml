@@ -3,9 +3,9 @@ name: Build team, news and robots pages
 on:
   push:
     branches: [main]
-    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**", home/highlights.yaml, build_highlights.py, "home/highlight_photos/**"]
+    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**", home/highlights.yaml, build_highlights.py, "home/highlight_photos/**", "news_images/**"]
   pull_request:
-    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**", home/highlights.yaml, build_highlights.py, "home/highlight_photos/**"]
+    paths: [members.yaml, build_team.py, "photos/**", "icons/**", news.yaml, build_news.py, robots.yaml, build_robots.py, "robot_photos/**", home/highlights.yaml, build_highlights.py, "home/highlight_photos/**", "news_images/**"]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,6 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add team.html news.html robots.html home/highlights.html
+          git add team.html news.html news_page.html robots.html home/highlights.html
           git commit -m "Update team / news / robots / highlights pages" || exit 0
           git push

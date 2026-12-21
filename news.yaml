@@ -6,8 +6,36 @@
 #     url: https://arxiv.org/abs/...   # optional: links the whole text, must be https://
 #   To link only a word, write it in the text as [word](https://...).
 #
-# Only the newest MAX_ITEMS (build_news.py) are shown.
+# Only the newest MAX_ITEMS (build_news.py) are shown in the sidebar; the News page
+# (news_page.html, Our Lab -> News) shows all of them.
+#
+# Optional, for a paper announcement:
+#     id: iclr-2027                # anchor on the News page; link to it from the text
+#     text: "[Two papers](#iclr-2027) accepted at ICLR 2027!"
+#     papers:                      # one preview card per paper on the News page
+#       - title: ...
+#         authors: [First Author, Second Author]   # lab members come out in bold
+#         image: news_images/<file>.jpg            # shown 12:5, cropped to fill
+#         links:                                   # buttons; the first is filled
+#           - {text: Paper, url: "https://arxiv.org/abs/..."}
+#           - {text: Project page, url: "https://..."}
 items:
+  - date: 2026-12-17
+    id: iclr-2027
+    text: "[Two papers](#iclr-2027) accepted at ICLR 2027!"
+    papers:
+      - title: Uncertainty Quantification for Flow-Based Generalist Robot Policies
+        authors: [Ralf Römer, Maximilian Seeliger, Saida Liu, Ben Sturgis, Marco Bagatella, Daniel Marta, Andreas Krause, Angela P. Schoellig]
+        image: news_images/iclr27-uq-generalist-policies.jpg
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2606.18043"}
+          - {text: Project page, url: "https://tum-lsy.github.io/uq_generalist_policies/"}
+      - title: Reinforcement Learning Enables Scaling Generalist Robot Policy Improvement
+        authors: [Michal Korniak, Marco Bagatella, Ralf Römer, Michal Nauman, Yarden As, Pranav Vignesh, Manan Agarwal, Leander Diaz-Bone, Piotr Zalewski, Mikołaj Czarnecki, Lenart Treven, Shashwat Saxena, Sreyas Venkataraman, Sarvesh Patil, Zhiyuan Zhou, Daniel Marta, Oier Mees, Nur Muhammad Mahi Shafiullah, Carmelo Sferrazza, Bhavya Sukhija, Angela P. Schoellig, Andreas Krause, Max Simchowitz, Andrew Wagenmaker]
+        image: news_images/iclr27-rl-generalist-improvement.jpg
+        links:
+          - {text: Paper, url: "https://arxiv.org/abs/2611.06905"}
+          - {text: Project page, url: "https://lasgroup.github.io/generalist-improvement/"}
   - date: 2026-11-01
     text: Three papers accepted at CoRL 2026 in Austin, with our [SMPC2RL](https://pages.rai-inst.com/smpc2rl/) selected as a spotlight!
   - date: 2026-07-15
