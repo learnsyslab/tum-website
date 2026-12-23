@@ -191,6 +191,9 @@ def icon_link(url, label, icon, size=ICON_SIZE):
 
 
 def member_card(m):
+    # The TUM layout puts the left menu and the right sidebar beside the content
+    # from md to xl (768-1399 px, e.g. tablets), leaving it only ~390-700 px wide.
+    # There the photo sits above the text; on phones and on wide screens beside it.
     lines = ['<h3 class="h5 mb-1">%s</h3>' % esc(m["name"])]
     for key in ("role", "note"):
         if m.get(key):
@@ -200,10 +203,11 @@ def member_card(m):
     if links_html(m):
         lines.append('<p class="mb-0"><small>%s</small></p>' % links_html(m))
     return ('  <div class="col-12 col-sm-6 col-lg-4">\n'
-            '    <div class="d-flex align-items-start">\n'
+            '    <div class="d-flex flex-md-column flex-xxl-row align-items-start">\n'
             '      %s\n      <div>\n        %s\n      </div>\n'
             '    </div>\n  </div>'
-            % (photo_tag(m, PHOTO_SIZE, "me-3"), "\n        ".join(lines)))
+            % (photo_tag(m, PHOTO_SIZE, "me-3 me-md-0 mb-md-2 me-xxl-3 mb-xxl-0"),
+               "\n        ".join(lines)))
 
 
 def professor_block(p):
@@ -222,14 +226,15 @@ def professor_block(p):
         body.append('<p class="mb-0">%s</p>' % icons)
     # Spacing/no-shrink classes go on the outer element (the flex item): on the
     # <a> when the photo is a link, otherwise on the <img> itself.
-    spacing = "flex-shrink-0 mb-3 mb-sm-0 me-sm-4"
+    spacing = "flex-shrink-0 mb-3 mb-sm-0 me-sm-4 mb-md-3 me-md-0 mb-lg-0 me-lg-4"
     if more:
         prof_photo = link(more, photo_tag(p, PROF_PHOTO_SIZE, "d-block"),
                           ' class="%s" title="Full profile"' % spacing)
     else:
         prof_photo = photo_tag(p, PROF_PHOTO_SIZE, spacing)
     return ('<h2>Professor</h2>\n'
-            '<div class="d-flex flex-column flex-sm-row align-items-sm-center mb-5">\n'
+            '<div class="d-flex flex-column flex-sm-row flex-md-column flex-lg-row '
+            'align-items-sm-center align-items-md-start align-items-lg-center mb-5">\n'
             '  %s\n  <div>\n    %s\n  </div>\n</div>'
             % (prof_photo, "\n    ".join(body)))
 
